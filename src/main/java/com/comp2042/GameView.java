@@ -4,6 +4,7 @@ import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
@@ -13,6 +14,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.awt.*;
+import java.util.Arrays;
 
 public class GameView {
 
@@ -22,8 +24,7 @@ public class GameView {
     public Label gameOverLabel;
     public Label gameWonLabel;
     public Label scoreLabel;
-    private boolean gameOverVis = false;
-    private boolean gameWonVis = false;
+    private Button playAgainButton;
 
     private Game game;
     private double initX;
@@ -60,6 +61,14 @@ public class GameView {
         scoreLabel.getStylesheets().add(css);
         scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
+
+        playAgainButton = new Button("Play Again");
+        playAgainButton.setVisible(false);
+        playAgainButton.setDefaultButton(true);
+    }
+
+    Button getPlayAgainButton() {
+        return playAgainButton;
     }
 
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
@@ -185,23 +194,15 @@ public class GameView {
         } else turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 0;
     }
 
-    public void gameOver(Snake snek) {
-        if (snek.getDead() && !gameOverVis) {
-            gameOverVis = true;
-            gameOverLabel.setVisible(true);
-        } else if (!snek.getDead() && gameOverVis) {
-            gameOverLabel.setVisible(false);
-            gameOverVis = false;
-        }
+    void showRoundOutcome(boolean won, boolean lost) {
+        gameWonLabel.setVisible(won);
+        gameOverLabel.setVisible(lost);
+        playAgainButton.setVisible(won || lost);
     }
 
-    public void gameWon() {
-        if (game.gameWon() && !gameWonVis) {
-            gameWonVis = true;
-            gameWonLabel.setVisible(true);
-        } else if (!game.gameWon() && gameWonVis) {
-            gameWonVis = false;
-            gameWonLabel.setVisible(false);
+    void clearTurns() {
+        for (int[] column : turnArray) {
+            Arrays.fill(column, 0);
         }
     }
 
