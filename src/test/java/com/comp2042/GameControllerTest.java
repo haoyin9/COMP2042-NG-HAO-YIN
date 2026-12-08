@@ -1,0 +1,39 @@
+package com.comp2042;
+
+import javafx.scene.input.KeyCode;
+import org.junit.jupiter.api.Test;
+
+import static com.comp2042.GameController.CoinType.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class GameControllerTest {
+    @Test
+    void rejectsReversalsInAllFourDirections() {
+        assertFalse(GameController.canChangeDirection(KeyCode.UP, KeyCode.DOWN));
+        assertFalse(GameController.canChangeDirection(KeyCode.DOWN, KeyCode.UP));
+        assertFalse(GameController.canChangeDirection(KeyCode.LEFT, KeyCode.RIGHT));
+        assertFalse(GameController.canChangeDirection(KeyCode.RIGHT, KeyCode.LEFT));
+    }
+
+    @Test
+    void acceptsLegalTurnsAndRejectsNonArrowKeys() {
+        assertTrue(GameController.canChangeDirection(KeyCode.LEFT, KeyCode.DOWN));
+        assertTrue(GameController.canChangeDirection(KeyCode.DOWN, KeyCode.LEFT));
+        assertFalse(GameController.canChangeDirection(KeyCode.LEFT, KeyCode.P));
+    }
+
+    @Test
+    void mapsDistinctRollsToSpecialCoins() {
+        assertEquals(GOLD, GameController.coinTypeFor(1, true));
+        assertEquals(RAINBOW, GameController.coinTypeFor(2, true));
+        assertEquals(BLUE, GameController.coinTypeFor(3, true));
+        assertEquals(SILVER, GameController.coinTypeFor(4, true));
+    }
+
+    @Test
+    void usesRedCoinForDefaultRollsAndWhenSilverIsBlocked() {
+        assertEquals(RED, GameController.coinTypeFor(0, true));
+        assertEquals(RED, GameController.coinTypeFor(11, true));
+        assertEquals(RED, GameController.coinTypeFor(4, false));
+    }
+}

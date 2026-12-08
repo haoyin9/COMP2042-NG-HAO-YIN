@@ -45,8 +45,10 @@ public class GameController {
         animation.setRate(game.getSpeed());
     }
 
-    private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
-        if (snek.getDead()) {
+    private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
+
+    private void tick() {
+        if (snek.getDead() || game.gameWon()) {
             return;
         } else {
 
@@ -64,7 +66,10 @@ public class GameController {
                 powerCoin();
                 game.incScore();
                 if (game.gameWon()) {
+                    animation.stop();
                     gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
+                    gameView.gameWon();
+                    gameView.updateScoreLabel();
                     return;
                 }
                 newCoin();
@@ -76,16 +81,15 @@ public class GameController {
                 gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
             }
 
-            gameView.gameWon();
             gameView.gameOver(snek);
             gameView.updateScoreLabel();
         }
-    }));
+    }
 
     public void handle(KeyEvent event) {
-        if (event.getCode().isArrowKey()) animation.play();
+        if (event.getCode().isArrowKey() && !snek.getDead() && !game.gameWon()) animation.play();
 
-        if (valKey(event.getCode()) && !keyPressed) {
+        if (canChangeDirection(key, event.getCode()) && !keyPressed) {
             lastKey = key;
             key = event.getCode();
             keyPressed = true;
@@ -122,15 +126,14 @@ public class GameController {
         }
     }
 
-    private boolean valKey(KeyCode key) {
-        if (!key.isArrowKey()) return false;
-        else {
-            if (key.equals(KeyCode.LEFT)) if (!this.key.equals(KeyCode.RIGHT)) return true;
-            if (key.equals(KeyCode.RIGHT)) if (!this.key.equals(KeyCode.LEFT)) return true;
-            if (key.equals(KeyCode.DOWN)) if (!this.key.equals(KeyCode.DOWN)) return true;
-            if (key.equals(KeyCode.UP)) return !this.key.equals(KeyCode.DOWN);
-            return false;
-        }
+    static boolean canChangeDirection(KeyCode current, KeyCode next) {
+        return switch (next) {
+            case LEFT -> current != KeyCode.RIGHT;
+            case RIGHT -> current != KeyCode.LEFT;
+            case DOWN -> current != KeyCode.UP;
+            case UP -> current != KeyCode.DOWN;
+            default -> false;
+        };
     }
 
     private void reset() {
@@ -173,22 +176,27 @@ public class GameController {
     }
 
     private void newCoin() {
-        if (game.isPowerUp()) {
-            Random rnd = new Random();
-            int ran = rnd.nextInt(12);
-            if (ran == 1) {
-                coin = new GoldCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 1) {
-                coin = new RainbowCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 3) {
-                coin = new BlueCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else if (ran == 4 && obstacle.getObstacles().size() == 0) {
-                coin = new SilverCoin(game.getWidth(), game.getHeight(), snek, obstacle);
-            } else {
-                coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
-            }
-        } else {
-            coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
-        }
+        int roll = game.isPowerUp() ? new Random().nextInt(12) : 0;
+        int width = game.getWidth();
+        int height = game.getHeight();
+        coin = switch (coinTypeFor(roll, obstacle.getObstacles().isEmpty())) {
+            case GOLD -> new GoldCoin(width, height, snek, obstacle);
+            case RAINBOW -> new RainbowCoin(width, height, snek, obstacle);
+            case BLUE -> new BlueCoin(width, height, snek, obstacle);
+            case SILVER -> new SilverCoin(width, height, snek, obstacle);
+            case RED -> new Coin(width, height, snek, obstacle);
+        };
+    }
+
+    enum CoinType { RED, GOLD, RAINBOW, BLUE, SILVER }
+
+    static CoinType coinTypeFor(int roll, boolean hasNoObstacles) {
+        return switch (roll) {
+            case 1 -> CoinType.GOLD;
+            case 2 -> CoinType.RAINBOW;
+            case 3 -> CoinType.BLUE;
+            case 4 -> hasNoObstacles ? CoinType.SILVER : CoinType.RED;
+            default -> CoinType.RED;
+        };
     }
 }
