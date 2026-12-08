@@ -87,13 +87,18 @@ public class GameController {
     }
 
     public void handle(KeyEvent event) {
-        if (event.getCode().isArrowKey() && !snek.getDead() && !game.gameWon()) animation.play();
+        KeyCode direction = movementDirection(event.getCode());
+        if (direction != null) {
+            if (!snek.getDead() && !game.gameWon()) {
+                animation.play();
+            }
 
-        if (canChangeDirection(key, event.getCode()) && !keyPressed) {
-            lastKey = key;
-            key = event.getCode();
-            keyPressed = true;
-            gameView.turnDir(snek);
+            if (!keyPressed && canChangeDirection(key, direction)) {
+                lastKey = key;
+                key = direction;
+                keyPressed = true;
+                gameView.turnDir(snek);
+            }
         }
 
         if (event.getCode().equals(KeyCode.P)) {
@@ -124,6 +129,16 @@ public class GameController {
             mainMenuController.getViewManager().getPrimaryStage().show();
             mainMenuController.getViewManager().getGameStage().close();
         }
+    }
+
+    static KeyCode movementDirection(KeyCode keyCode) {
+        return switch (keyCode) {
+            case W, UP -> KeyCode.UP;
+            case A, LEFT -> KeyCode.LEFT;
+            case S, DOWN -> KeyCode.DOWN;
+            case D, RIGHT -> KeyCode.RIGHT;
+            default -> null;
+        };
     }
 
     static boolean canChangeDirection(KeyCode current, KeyCode next) {

@@ -8,6 +8,27 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GameControllerTest {
     @Test
+    void mapsWasdAndArrowKeysToTheSameDirections() {
+        assertEquals(KeyCode.UP, GameController.movementDirection(KeyCode.UP));
+        assertEquals(KeyCode.UP, GameController.movementDirection(KeyCode.W));
+        assertEquals(KeyCode.LEFT, GameController.movementDirection(KeyCode.LEFT));
+        assertEquals(KeyCode.LEFT, GameController.movementDirection(KeyCode.A));
+        assertEquals(KeyCode.DOWN, GameController.movementDirection(KeyCode.DOWN));
+        assertEquals(KeyCode.DOWN, GameController.movementDirection(KeyCode.S));
+        assertEquals(KeyCode.RIGHT, GameController.movementDirection(KeyCode.RIGHT));
+        assertEquals(KeyCode.RIGHT, GameController.movementDirection(KeyCode.D));
+        assertNull(GameController.movementDirection(KeyCode.P));
+    }
+
+    @Test
+    void appliesTheSameTurnRulesWhenMixingWasdAndArrows() {
+        KeyCode up = GameController.movementDirection(KeyCode.W);
+        assertFalse(GameController.canChangeDirection(up, GameController.movementDirection(KeyCode.DOWN)));
+        assertTrue(GameController.canChangeDirection(up, GameController.movementDirection(KeyCode.LEFT)));
+        assertFalse(GameController.canChangeDirection(KeyCode.LEFT, GameController.movementDirection(KeyCode.D)));
+    }
+
+    @Test
     void rejectsReversalsInAllFourDirections() {
         assertFalse(GameController.canChangeDirection(KeyCode.UP, KeyCode.DOWN));
         assertFalse(GameController.canChangeDirection(KeyCode.DOWN, KeyCode.UP));
