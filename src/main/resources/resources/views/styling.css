@@ -52,6 +52,26 @@
     -fx-font-size: 40;
 }
 
+.menuButton {
+    -fx-min-width: 115;
+    -fx-pref-width: 115;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+}
+
+.guideTitle {
+    -fx-font-size: 28;
+}
+
+.guideHeading {
+    -fx-font-size: 19;
+}
+
+.guideText {
+    -fx-font-family: "System";
+    -fx-font-size: 14;
+}
+
 #gameOverLabel {
     -fx-font-family: "SF Pixelate";
     -fx-font-size: 30;

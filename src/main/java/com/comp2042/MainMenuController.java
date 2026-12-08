@@ -1,11 +1,13 @@
 package com.comp2042;
 
+import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class MainMenuController {
@@ -17,7 +19,30 @@ public class MainMenuController {
 
     private Scene gameScene;
 
-    private ViewManager viewManager = Main.getViewManager();
+    private final ViewManager viewManager = Main.getViewManager();
+
+    @FXML private VBox mainMenu;
+    @FXML private VBox guideMenu;
+    @FXML private Button playButton;
+    @FXML private Button backButton;
+
+    @FXML
+    private void showGuide() {
+        mainMenu.setVisible(false);
+        mainMenu.setManaged(false);
+        guideMenu.setManaged(true);
+        guideMenu.setVisible(true);
+        backButton.requestFocus();
+    }
+
+    @FXML
+    private void showMainMenu() {
+        guideMenu.setVisible(false);
+        guideMenu.setManaged(false);
+        mainMenu.setManaged(true);
+        mainMenu.setVisible(true);
+        playButton.requestFocus();
+    }
 
     public void handleStart() {
         viewManager.initGameStage();
@@ -25,8 +50,8 @@ public class MainMenuController {
         Stage gameStage = viewManager.getGameStage();
         launchSnake(gameStage);
         gameStage.setScene(gameScene);
-        viewManager.getPrimaryStage().close();
         gameStage.show();
+        viewManager.getPrimaryStage().hide();
     }
 
     private void launchSnake(Stage gameStage) {
@@ -51,10 +76,6 @@ public class MainMenuController {
         gamePane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
         gamePane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
         gamePane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
-    }
-
-    public ViewManager getViewManager() {
-        return viewManager;
     }
 
     public static int getxValue() {
