@@ -2,6 +2,7 @@ package com.comp2042;
 
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
@@ -18,6 +19,8 @@ import java.util.Arrays;
 
 public class GameView {
 
+    static final double BOARD_PADDING = 20;
+
     public Canvas gridCanvas;
     public GraphicsContext gc;
 
@@ -30,7 +33,6 @@ public class GameView {
     private double initX;
     private double initY;
     private double fullScale = 1;
-    private boolean fullsize = false;
     private int[][] turnArray = new int[MainMenuController.getxValue()][MainMenuController.getyValue()];
 
     public GameView(Game game) {
@@ -71,30 +73,21 @@ public class GameView {
         return playAgainButton;
     }
 
-    public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
-        primaryStage.setFullScreen(fullScreen);
-
-        double xScaling = Screen.getPrimary().getVisualBounds().getHeight() / initY;
-        double yScaling = Screen.getPrimary().getVisualBounds().getWidth() / initX;
-
-        if (fullScreen && !fullsize) {
-            if (xScaling < yScaling) {
-                fullScale = xScaling;
-            } else {
-                fullScale = yScaling;
-            }
-            gridCanvas.setWidth(gridCanvas.getWidth() * fullScale);
-            gridCanvas.setHeight(gridCanvas.getHeight() * fullScale);
-            fullsize = true;
-        } else if (!fullScreen) {
-            fullScale = 1;
-            gridCanvas.setWidth(initX);
-            gridCanvas.setHeight(initY);
-            fullsize = false;
+    void resizeBoard(Stage stage, boolean fullscreen, Obstacle obstacle, Snake snek, Coin coin) {
+        fullScale = 1;
+        if (fullscreen) {
+            Screen screen = Screen.getScreensForRectangle(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight())
+                    .stream().findFirst().orElse(Screen.getPrimary());
+            Rectangle2D bounds = screen.getBounds();
+            fullScale = Math.min((bounds.getWidth() - 2 * BOARD_PADDING) / initX,
+                    (bounds.getHeight() - 2 * BOARD_PADDING) / initY);
         }
 
-        gameOverLabel.setFont(new Font("Arial", 25 * fullScale));
-        gameWonLabel.setFont(new Font("Arial", 25 * fullScale));
+        gridCanvas.setWidth(initX * fullScale);
+        gridCanvas.setHeight(initY * fullScale);
+        gameOverLabel.setStyle(fullscreen ? "-fx-font-size: 50;" : "");
+        gameWonLabel.setStyle(fullscreen ? "-fx-font-size: 50;" : "");
+        scoreLabel.setStyle(fullscreen ? "-fx-font-size: 35;" : "");
         drawGrid(coin, snek, obstacle, gc, false, 0);
     }
 
@@ -138,7 +131,8 @@ public class GameView {
         SnapshotParameters params = new SnapshotParameters();
         params.setFill(Color.TRANSPARENT);
         Image rotatedImage = snek.getImageViewHead().snapshot(params, null);
-        gc.drawImage(rotatedImage, (snek.getHead().x * game.getMultiplier()) * fullScale, (snek.getHead().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale * fullScale, game.getMultiplier() * fullScale * fullScale);
+        double cellSize = game.getMultiplier() * fullScale;
+        gc.drawImage(rotatedImage, snek.getHead().x * cellSize, snek.getHead().y * cellSize, cellSize, cellSize);
     }
 
     private void drawBody(Snake snek, Point point, int index) {
@@ -179,7 +173,8 @@ public class GameView {
             turnArray[(int) snek.getBody().get(0).getX()][(int) snek.getBody().get(0).getY()] = 0;
         }
 
-        gc.drawImage(rotatedImage, (point.x * game.getMultiplier()) * fullScale, (point.y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale * fullScale, game.getMultiplier() * fullScale * fullScale);
+        double cellSize = game.getMultiplier() * fullScale;
+        gc.drawImage(rotatedImage, point.x * cellSize, point.y * cellSize, cellSize, cellSize);
     }
 
     public void turnDir(Snake snek) {

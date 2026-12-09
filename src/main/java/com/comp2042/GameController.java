@@ -4,13 +4,11 @@ import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-import java.io.File;
 import java.util.Random;
 
 public class GameController {
@@ -19,7 +17,7 @@ public class GameController {
     private GameView gameView;
     private Game game;
     private Stage stage;
-    private String coinSoundPath = "resources/views/res/coinSound.wav";
+    private final GameAudio audio;
     private Obstacle obstacle;
 
     public static KeyCode key = KeyCode.LEFT;
@@ -33,19 +31,28 @@ public class GameController {
         System.out.println("Bonus score: " + bonus);
     }
 
-    public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
+    public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage,
+                          double volume) {
         this.snek = snek;
         this.coin = coin;
         this.gameView = gameView;
         this.game = game;
         this.stage = stage;
+        audio = new GameAudio(volume);
 
         this.obstacle = obstacle;
         key = KeyCode.LEFT;
         lastKey = KeyCode.LEFT;
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getSpeed());
-        stage.setOnHidden(event -> animation.stop());
+        stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+        stage.setFullScreenExitHint("Press Esc for the menu or minus for windowed mode");
+        stage.fullScreenProperty().addListener((property, previous, fullscreen) ->
+                gameView.resizeBoard(stage, fullscreen, this.obstacle, this.snek, this.coin));
+        stage.setOnHidden(event -> {
+            animation.stop();
+            audio.stopAll();
+        });
     }
 
     private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
@@ -70,11 +77,13 @@ public class GameController {
                 game.incScore();
                 if (game.gameWon()) {
                     animation.stop();
+                    audio.finishRound(true);
                     gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
                     gameView.showRoundOutcome(true, false);
                     gameView.updateScoreLabel();
                     return;
                 }
+                audio.playCoin();
                 newCoin();
             }
 
@@ -86,6 +95,7 @@ public class GameController {
 
             if (snek.getDead()) {
                 animation.stop();
+                audio.finishRound(false);
                 gameView.showRoundOutcome(false, true);
             }
             gameView.updateScoreLabel();
@@ -95,6 +105,9 @@ public class GameController {
     public void handle(KeyEvent event) {
         KeyCode direction = movementDirection(event.getCode());
         if (direction != null && !snek.getDead() && !game.gameWon()) {
+            if (animation.getStatus() != Animation.Status.RUNNING) {
+                audio.startMusic();
+            }
             animation.play();
             if (!keyPressed && canChangeDirection(key, direction)) {
                 lastKey = key;
@@ -106,6 +119,7 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.P)) {
             animation.stop();
+            audio.pauseMusic();
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {
@@ -114,22 +128,15 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.PLUS)) {
-            gameView.scaleToFullscreen(true, stage, obstacle, snek, coin);
-            gameView.gameOverLabel.setStyle("-fx-font-size: 50;");
-            gameView.gameWonLabel.setStyle("-fx-font-size: 50;");
-            gameView.scoreLabel.setStyle("-fx-font-size: 35;");
+            stage.setFullScreen(true);
         }
 
         if (event.getCode().equals(KeyCode.MINUS)) {
-            gameView.scaleToFullscreen(false, stage, obstacle, snek, coin);
-            gameView.gameOverLabel.setStyle("-fx-font-size: 15;");
-            gameView.gameWonLabel.setStyle("-fx-font-size: 15;");
-            gameView.scoreLabel.setStyle("-fx-font-size: 15;");
+            stage.setFullScreen(false);
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
-            Main.getViewManager().getPrimaryStage().show();
-            stage.close();
+            Main.getViewManager().returnToMainMenu();
         }
     }
 
@@ -155,6 +162,7 @@ public class GameController {
 
     void reset() {
         animation.stop();
+        audio.stopAll();
 
         obstacle.reset();
         snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);

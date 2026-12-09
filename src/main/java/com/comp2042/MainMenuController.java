@@ -1,10 +1,14 @@
 package com.comp2042;
 
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.Slider;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -23,25 +27,43 @@ public class MainMenuController {
 
     @FXML private VBox mainMenu;
     @FXML private VBox guideMenu;
+    @FXML private VBox settingsMenu;
     @FXML private Button playButton;
     @FXML private Button backButton;
+    @FXML private Slider volumeSlider;
+    @FXML private Label volumeValue;
+    @FXML private RadioButton fullscreenOption;
+
+    @FXML
+    private void initialize() {
+        volumeValue.textProperty().bind(Bindings.format("%.0f%%", volumeSlider.valueProperty()));
+        fullscreenOption.selectedProperty().addListener((property, previous, fullscreen) ->
+                viewManager.setDisplayMode(fullscreen));
+    }
 
     @FXML
     private void showGuide() {
-        mainMenu.setVisible(false);
-        mainMenu.setManaged(false);
-        guideMenu.setManaged(true);
-        guideMenu.setVisible(true);
+        showPanel(guideMenu);
         backButton.requestFocus();
     }
 
     @FXML
+    private void showSettings() {
+        showPanel(settingsMenu);
+        volumeSlider.requestFocus();
+    }
+
+    @FXML
     private void showMainMenu() {
-        guideMenu.setVisible(false);
-        guideMenu.setManaged(false);
-        mainMenu.setManaged(true);
-        mainMenu.setVisible(true);
+        showPanel(mainMenu);
         playButton.requestFocus();
+    }
+
+    private void showPanel(VBox activePanel) {
+        for (VBox panel : new VBox[] { mainMenu, guideMenu, settingsMenu }) {
+            panel.setVisible(panel == activePanel);
+            panel.setManaged(panel == activePanel);
+        }
     }
 
     public void handleStart() {
@@ -50,8 +72,7 @@ public class MainMenuController {
         Stage gameStage = viewManager.getGameStage();
         launchSnake(gameStage);
         gameStage.setScene(gameScene);
-        gameStage.show();
-        viewManager.getPrimaryStage().hide();
+        viewManager.showGame();
     }
 
     private void launchSnake(Stage gameStage) {
@@ -61,7 +82,8 @@ public class MainMenuController {
         Coin coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
 
         GameView gameView = new GameView(game);
-        GameController controller = new GameController(snek, coin, game, gameView, obstacle, gameStage);
+        GameController controller = new GameController(snek, coin, game, gameView, obstacle, gameStage,
+                volumeSlider.getValue() / 100);
 
         StackPane gamePane = new StackPane();
         gameScene = new Scene(gamePane, game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
@@ -72,7 +94,7 @@ public class MainMenuController {
         Button playAgainButton = gameView.getPlayAgainButton();
         playAgainButton.setOnAction(event -> controller.reset());
         gamePane.getChildren().addAll(gameView.gridCanvas, gameView.gameOverLabel, gameView.gameWonLabel, gameView.scoreLabel, playAgainButton);
-        gamePane.setPadding(new Insets(20));
+        gamePane.setPadding(new Insets(GameView.BOARD_PADDING));
         gamePane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
         gamePane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
         gamePane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
