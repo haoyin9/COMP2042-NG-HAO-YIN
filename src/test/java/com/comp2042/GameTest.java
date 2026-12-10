@@ -6,17 +6,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GameTest {
     @Test
-    void goldPowerLastsFifteenSecondsAndAnotherGoldCoinRefreshesIt() {
+    void goldPowerLastsTenSecondsAndAnotherGoldCoinRefreshesIt() {
         Game game = new Game(20, 20, true, 'N');
         assertEquals(0, game.getGoldSecondsRemaining());
         game.activateGoldPower();
-        assertEquals(15, game.getGoldSecondsRemaining());
+        assertEquals(10, game.getGoldSecondsRemaining());
         game.tickGoldPower();
-        assertEquals(14, game.getGoldSecondsRemaining());
+        assertEquals(9, game.getGoldSecondsRemaining());
         game.activateGoldPower();
-        assertEquals(15, game.getGoldSecondsRemaining());
+        assertEquals(10, game.getGoldSecondsRemaining());
 
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < 9; i++) {
             game.tickGoldPower();
         }
         assertEquals(1, game.getGoldSecondsRemaining());

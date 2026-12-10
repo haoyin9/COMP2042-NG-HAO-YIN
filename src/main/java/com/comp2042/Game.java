@@ -3,7 +3,7 @@ package com.comp2042;
 import javafx.scene.paint.Color;
 
 public class Game {
-    static final int GOLD_POWER_SECONDS = 15;
+    static final int GOLD_POWER_SECONDS = 10;
 
     private Color color = Color.web("feffe4");
     private int width;
