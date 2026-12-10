@@ -154,6 +154,7 @@ public class GameController {
             goldCountdown.pause();
             bombClock.pause();
             audio.pauseMusic();
+            gameView.getStartPrompt().setVisible(false);
             gameView.showPauseMenu(true);
             event.consume();
         }
@@ -201,6 +202,7 @@ public class GameController {
 
     private void startClocks() {
         if (animation.getStatus() != Animation.Status.RUNNING) {
+            gameView.getStartPrompt().setVisible(false);
             audio.startMusic();
             animation.play();
             bombClock.play();
@@ -214,6 +216,7 @@ public class GameController {
         if (paused) {
             paused = false;
             gameView.showPauseMenu(false);
+            gameView.getStartPrompt().setVisible(animation.getStatus() == Animation.Status.STOPPED);
             if (animation.getStatus() == Animation.Status.PAUSED) {
                 startClocks();
             }
@@ -229,6 +232,7 @@ public class GameController {
         stopGoldPower();
         audio.stopAll();
 
+        gameView.getStartPrompt().setVisible(true);
         pickupsSinceSilver = 0;
         obstacle.reset();
         snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle, snek.getSkin());

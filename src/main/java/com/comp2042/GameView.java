@@ -36,6 +36,7 @@ public class GameView {
     private Button exitToMenuButton;
     private HBox roundActions;
     private VBox pauseMenu;
+    private final Label startPrompt = new Label("Press WASD or the arrow keys to start");
     private Button resumeButton;
 
     private final Image bombImage = new Image("resources/views/res/bomb.png");
@@ -116,7 +117,16 @@ public class GameView {
         pauseMenu.setStyle("-fx-background-color: #e0edc8; -fx-padding: 20; -fx-border-color: #518069;");
         pauseMenu.setVisible(false);
         pauseMenu.managedProperty().bind(pauseMenu.visibleProperty());
+        startPrompt.setFont(Font.font("SF Pixelate", 15));
+        startPrompt.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-padding: 6 10;");
+        startPrompt.setWrapText(true);
+        startPrompt.setMouseTransparent(true);
+        startPrompt.managedProperty().bind(startPrompt.visibleProperty());
         resizeRoundActions(false);
+    }
+
+    Label getStartPrompt() {
+        return startPrompt;
     }
 
     VBox getPauseMenu() {
@@ -159,6 +169,7 @@ public class GameView {
         gameWonLabel.setStyle(fullscreen ? "-fx-font-size: 50;" : "");
         scoreLabel.setStyle(fullscreen ? "-fx-font-size: 35;" : "");
         goldCountdownLabel.setStyle(fullscreen ? "-fx-font-size: 24;" : "");
+        startPrompt.setFont(Font.font("SF Pixelate", fullscreen ? 24 : 15));
         resizeRoundActions(fullscreen);
         drawGrid(coin, snek, obstacle, gc, false, 0);
     }
