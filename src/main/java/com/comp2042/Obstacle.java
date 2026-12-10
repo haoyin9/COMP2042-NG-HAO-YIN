@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 public class Obstacle {
+    private static final int MAX_OBSTACLES = 10;
     private static final int MIN_OBSTACLE_DISTANCE = 3;
     private static final int[][] NEIGHBORS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
@@ -29,7 +30,8 @@ public class Obstacle {
     }
 
     void newObstacles(Point head, List<Point> body, Point coin, int amount) {
-        if (amount <= 0 || obstacles.size() > 50) {
+        amount = Math.min(amount, MAX_OBSTACLES - obstacles.size());
+        if (amount <= 0) {
             return;
         }
 

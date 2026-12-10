@@ -13,6 +13,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ObstacleTest {
     @Test
+    void capsTotalObstaclesAcrossPlacements() {
+        Obstacle obstacle = new Obstacle(20, 20);
+        Point head = new Point(10, 10);
+        obstacle.newObstacles(head, List.of(), head, 6);
+        assertEquals(6, obstacle.getObstacles().size());
+        obstacle.newObstacles(head, List.of(), head, 20);
+        assertEquals(10, obstacle.getObstacles().size());
+        obstacle.newObstacles(head, List.of(), head, 1);
+        assertEquals(10, obstacle.getObstacles().size());
+    }
+
+    @Test
     void usesOnlyFreeCellsAndStopsWhenTheBoardIsTooSmallForMore() {
         Obstacle obstacle = new Obstacle(3, 2);
         Point head = new Point(1, 0);
