@@ -49,9 +49,22 @@ public class ViewManager {
 
     public void initGameStage() {
         gameStage = new Stage(StageStyle.DECORATED);
+        configureFullscreenBackground(gameStage);
         gameStage.setTitle("Snake Game");
         gameStage.getIcons().add(snakeLogo);
         gameStage.setResizable(false);
+    }
+
+    private void configureFullscreenBackground(Stage stage) {
+        String stylesheet = ViewManager.class.getResource("/resources/views/fullscreen.css").toExternalForm();
+        stage.fullScreenProperty().addListener((property, previous, active) -> {
+            var stylesheets = stage.getScene().getStylesheets();
+            if (active) {
+                stylesheets.add(stylesheet);
+            } else {
+                stylesheets.remove(stylesheet);
+            }
+        });
     }
 
     public Stage getGameStage() {
