@@ -151,6 +151,9 @@ public class GameController {
     }
 
     static boolean canChangeDirection(KeyCode current, KeyCode next) {
+        if (current == next) {
+            return false;
+        }
         return switch (next) {
             case LEFT -> current != KeyCode.RIGHT;
             case RIGHT -> current != KeyCode.LEFT;

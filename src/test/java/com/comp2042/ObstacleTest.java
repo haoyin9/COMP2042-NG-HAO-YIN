@@ -8,11 +8,12 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ObstacleTest {
     @Test
-    void fillsOnlyFreeCellsInsideTheBoardEvenWhenAskedForMore() {
+    void usesOnlyFreeCellsAndStopsWhenTheBoardIsTooSmallForMore() {
         Obstacle obstacle = new Obstacle(3, 2);
         Point head = new Point(1, 0);
         List<Point> body = List.of(new Point(2, 0));
@@ -20,27 +21,58 @@ class ObstacleTest {
 
         obstacle.newObstacles(head, body, coin, 10);
 
-        assertEquals(3, obstacle.getObstacles().size());
-        assertEquals(Set.of(new Point(0, 0), new Point(0, 1), new Point(2, 1)),
-                new HashSet<>(obstacle.getObstacles()));
+        assertEquals(1, obstacle.getObstacles().size());
+        Point placed = obstacle.getObstacles().getFirst();
+        assertTrue(Set.of(new Point(0, 0), new Point(0, 1), new Point(2, 1)).contains(placed));
         obstacle.newObstacles(head, body, coin, 10);
-        assertEquals(3, obstacle.getObstacles().size());
+        assertEquals(List.of(placed), obstacle.getObstacles());
     }
 
     @Test
-    void repeatedPlacementsKeepExistingObstaclesAndAddDistinctCells() {
+    void refusesToBlockTheOnlyRouteToAnEmptyPartOfTheBoard() {
+        Obstacle obstacle = new Obstacle(4, 1);
+        Point head = new Point(0, 0);
+
+        obstacle.newObstacles(head, List.of(), head, 1);
+
+        assertEquals(List.of(new Point(3, 0)), obstacle.getObstacles());
+    }
+
+    @Test
+    void checksCollisionAtTheWrappedDestination() {
         Obstacle obstacle = new Obstacle(4, 4);
+        obstacle.getObstacles().add(new Point(3, 1));
+        obstacle.getObstacles().add(new Point(2, 0));
+
+        assertNull(obstacle.resolveDestination(new Point(-1, 1), true));
+        assertNull(obstacle.resolveDestination(new Point(2, 4), true));
+        assertNull(obstacle.resolveDestination(new Point(-1, 2), false));
+        assertEquals(new Point(3, 2), obstacle.resolveDestination(new Point(-1, 2), true));
+        assertEquals(new Point(1, 0), obstacle.resolveDestination(new Point(1, 4), true));
+    }
+
+    @Test
+    void repeatedPlacementsKeepTwoClearCellsBetweenObstacles() {
+        Obstacle obstacle = new Obstacle(12, 12);
         Point head = new Point(1, 1);
         List<Point> body = List.of(new Point(2, 1));
         Point coin = new Point(3, 3);
 
-        obstacle.newObstacles(head, body, coin, 4);
+        obstacle.newObstacles(head, body, coin, 2);
         Set<Point> firstBatch = new HashSet<>(obstacle.getObstacles());
-        obstacle.newObstacles(head, body, coin, 4);
+        obstacle.newObstacles(head, body, coin, 2);
 
-        assertEquals(8, obstacle.getObstacles().size());
+        assertEquals(4, obstacle.getObstacles().size());
         Set<Point> all = new HashSet<>(obstacle.getObstacles());
-        assertEquals(8, all.size());
+        assertEquals(4, all.size());
         assertTrue(all.containsAll(firstBatch));
+        for (Point first : all) {
+            for (Point second : all) {
+                if (!first.equals(second)) {
+                    assertTrue(Math.max(Math.abs(first.x - second.x), Math.abs(first.y - second.y)) >= 3,
+                            () -> "Obstacles are too close: " + first + " and " + second);
+                }
+            }
+        }
     }
 }

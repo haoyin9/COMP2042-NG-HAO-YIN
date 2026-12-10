@@ -13,8 +13,6 @@ public class Snake {
     private boolean dead = false;
     private final Point head = new Point();
     private final ArrayList<Point> body = new ArrayList<>();
-    private final int gx;
-    private final int gy;
     private boolean ignoreBorders = false;
     private boolean noBorder;
     private Obstacle obstacle;
@@ -33,58 +31,42 @@ public class Snake {
         this.noBorder = noBorder;
         this.head.setLocation(x / 2, y / 2);
         this.body.add(new Point(x / 2 + 1, y / 2));
-        this.gx = x;
-        this.gy = y;
     }
 
     public void move(char dir) {
-        body.add(new Point(head));
+        Point next = new Point(head);
         switch (dir) {
             case 'U':
                 snakeDir = 0;
-                head.translate(0, -1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, 1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), gy - 1);
-                }
+                next.translate(0, -1);
                 break;
 
             case 'D':
                 snakeDir = 180;
-                head.translate(0, 1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, -1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), 0);
-                }
+                next.translate(0, 1);
                 break;
 
             case 'L':
                 snakeDir = 270;
-                head.translate(-1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(gx - 1, head.getY());
-                }
+                next.translate(-1, 0);
                 break;
 
             case 'R':
                 snakeDir = 90;
-                head.translate(1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(-1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(0, head.getY());
-                }
+                next.translate(1, 0);
                 break;
+            default:
+                return;
         }
 
+        Point destination = obstacle.resolveDestination(next, ignoreBorders || noBorder);
+        if (destination == null) {
+            dead = true;
+            return;
+        }
+
+        body.add(new Point(head));
+        head.setLocation(destination);
         if (body.size() > 4 && hitSelf() && !body.get(0).equals(head)) {
             dead = true;
         }
@@ -105,10 +87,6 @@ public class Snake {
             body.remove(0);
         }
         return head.equals(coin.getPos());
-    }
-
-    private boolean borderControl() {
-        return head.getX() < 0 || head.getY() < 0 || head.getX() >= gx || head.getY() >= gy;
     }
 
     public boolean hitSelf() {

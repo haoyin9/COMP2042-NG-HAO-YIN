@@ -3,6 +3,7 @@ package com.comp2042;
 import javafx.scene.paint.Color;
 
 import java.awt.Point;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -10,6 +11,9 @@ import java.util.List;
 import java.util.Set;
 
 public class Obstacle {
+    private static final int MIN_OBSTACLE_DISTANCE = 3;
+    private static final int[][] NEIGHBORS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
     private Color color = Color.BLACK;
     private ArrayList<Point> obstacles = new ArrayList<>();
     private int x;
@@ -29,7 +33,8 @@ public class Obstacle {
             return;
         }
 
-        Set<Point> occupied = new HashSet<>(obstacles);
+        Set<Point> blocked = new HashSet<>(obstacles);
+        Set<Point> occupied = new HashSet<>(blocked);
         occupied.add(head);
         occupied.addAll(body);
         occupied.add(coin);
@@ -44,7 +49,53 @@ public class Obstacle {
             }
         }
         Collections.shuffle(available);
-        obstacles.addAll(available.subList(0, Math.min(amount, available.size())));
+        for (Point cell : available) {
+            if (blocked.stream().anyMatch(other ->
+                    Math.abs(cell.x - other.x) < MIN_OBSTACLE_DISTANCE
+                            && Math.abs(cell.y - other.y) < MIN_OBSTACLE_DISTANCE)) {
+                continue;
+            }
+            blocked.add(cell);
+            if (keepsBoardConnected(head, blocked)) {
+                obstacles.add(cell);
+                if (--amount == 0) {
+                    break;
+                }
+            } else {
+                blocked.remove(cell);
+            }
+        }
+    }
+
+    private boolean keepsBoardConnected(Point head, Set<Point> blocked) {
+        Set<Point> visited = new HashSet<>();
+        ArrayDeque<Point> pending = new ArrayDeque<>();
+        visited.add(head);
+        pending.add(head);
+        while (!pending.isEmpty()) {
+            Point cell = pending.remove();
+            for (int[] offset : NEIGHBORS) {
+                Point neighbor = new Point(cell.x + offset[0], cell.y + offset[1]);
+                if (isInside(neighbor) && !blocked.contains(neighbor) && visited.add(neighbor)) {
+                    pending.add(neighbor);
+                }
+            }
+        }
+        return visited.size() == x * y - blocked.size();
+    }
+
+    Point resolveDestination(Point next, boolean wrap) {
+        if (!isInside(next)) {
+            if (!wrap) {
+                return null;
+            }
+            next = new Point(Math.floorMod(next.x, x), Math.floorMod(next.y, y));
+        }
+        return obstacles.contains(next) ? null : next;
+    }
+
+    private boolean isInside(Point cell) {
+        return cell.x >= 0 && cell.x < x && cell.y >= 0 && cell.y < y;
     }
 
     public Color getColor() {

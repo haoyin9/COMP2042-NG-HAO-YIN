@@ -29,6 +29,13 @@ class GameControllerTest {
     }
 
     @Test
+    void ignoresRepeatedDirectionAndAcceptsTheNextRealTurn() {
+        KeyCode right = GameController.movementDirection(KeyCode.D);
+        assertFalse(GameController.canChangeDirection(right, GameController.movementDirection(KeyCode.RIGHT)));
+        assertTrue(GameController.canChangeDirection(right, GameController.movementDirection(KeyCode.W)));
+    }
+
+    @Test
     void rejectsReversalsInAllFourDirections() {
         assertFalse(GameController.canChangeDirection(KeyCode.UP, KeyCode.DOWN));
         assertFalse(GameController.canChangeDirection(KeyCode.DOWN, KeyCode.UP));
