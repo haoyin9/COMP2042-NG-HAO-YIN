@@ -118,7 +118,7 @@ public class GameView {
         pauseMenu.setVisible(false);
         pauseMenu.managedProperty().bind(pauseMenu.visibleProperty());
         startPrompt.setFont(Font.font("SF Pixelate", 15));
-        startPrompt.setStyle("-fx-background-color: black; -fx-text-fill: white; -fx-padding: 6 10;");
+        startPrompt.setStyle("-fx-text-fill: white; -fx-effect: dropshadow(gaussian, #26331e, 2, 0.8, 0, 1);");
         startPrompt.setWrapText(true);
         startPrompt.setMouseTransparent(true);
         startPrompt.managedProperty().bind(startPrompt.visibleProperty());

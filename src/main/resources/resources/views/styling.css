@@ -81,7 +81,7 @@
     -fx-font-size: 30;
 }
 #scoreLabel {
-    -fx-background-color: black;
+    -fx-effect: dropshadow(gaussian, #26331e, 2, 0.8, 0, 1);
     -fx-text-fill: white;
     -fx-padding: 4 10;
     -fx-font-family: "SF Pixelate";
