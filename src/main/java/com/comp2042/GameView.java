@@ -36,6 +36,8 @@ public class GameView {
     private Button exitToMenuButton;
     private HBox roundActions;
 
+    private final Image obstacleImage = new Image(
+            GameView.class.getResource("/resources/views/res/rock.png").toExternalForm());
     private final Image boardBackground = new Image(
             GameView.class.getResource("/resources/views/res/grass.jpg").toExternalForm());
     private Game game;
@@ -144,9 +146,9 @@ public class GameView {
     public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc, boolean a, int b) {
         drawBoardBackground(gc);
 
-        gc.setFill(obstacle.getColor());
+        double cellSize = game.getMultiplier() * fullScale;
         for (Point point : obstacle.getObstacles()) {
-            gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
+            gc.drawImage(obstacleImage, point.x * cellSize, point.y * cellSize, cellSize, cellSize);
         }
 
         gc.drawImage(coin.getImage(), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
