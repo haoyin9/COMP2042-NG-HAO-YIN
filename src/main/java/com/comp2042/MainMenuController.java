@@ -6,6 +6,8 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.image.ImageView;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Slider;
@@ -25,6 +27,9 @@ public class MainMenuController {
 
     private final ViewManager viewManager = Main.getViewManager();
 
+    @FXML private VBox skinMenu;
+    @FXML private ComboBox<SnakeSkin> skinPicker;
+    @FXML private ImageView skinPreview;
     @FXML private VBox mainMenu;
     @FXML private VBox guideMenu;
     @FXML private VBox settingsMenu;
@@ -36,9 +41,18 @@ public class MainMenuController {
 
     @FXML
     private void initialize() {
+        skinPicker.getItems().setAll(SnakeSkin.values());
+        skinPicker.setValue(SnakeSkin.CLASSIC);
+        skinPicker.valueProperty().addListener((property, previous, selected) -> selected.applyTo(skinPreview));
         volumeValue.textProperty().bind(Bindings.format("%.0f%%", volumeSlider.valueProperty()));
         fullscreenOption.selectedProperty().addListener((property, previous, fullscreen) ->
                 viewManager.setDisplayMode(fullscreen));
+    }
+
+    @FXML
+    private void showSkins() {
+        showPanel(skinMenu);
+        skinPicker.requestFocus();
     }
 
     @FXML
@@ -60,7 +74,7 @@ public class MainMenuController {
     }
 
     private void showPanel(VBox activePanel) {
-        for (VBox panel : new VBox[] { mainMenu, guideMenu, settingsMenu }) {
+        for (VBox panel : new VBox[] { mainMenu, guideMenu, settingsMenu, skinMenu }) {
             panel.setVisible(panel == activePanel);
             panel.setManaged(panel == activePanel);
         }
@@ -78,7 +92,7 @@ public class MainMenuController {
     private void launchSnake(Stage gameStage) {
         Game game = new Game(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
-        Snake snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
+        Snake snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle, skinPicker.getValue());
         Coin coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
 
         GameView gameView = new GameView(game);

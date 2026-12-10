@@ -2,6 +2,7 @@
 
 <?import java.net.URL?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.Slider?>
@@ -24,8 +25,19 @@
                   AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
                 <Label id="title" text="Snake Game" />
                 <Button fx:id="playButton" defaultButton="true" onAction="#handleStart" styleClass="menuButton" text="Play" />
+                <Button onAction="#showSkins" styleClass="menuButton" text="Skins" />
                 <Button fx:id="settingsButton" onAction="#showSettings" styleClass="menuButton" text="Settings" />
                 <Button onAction="#showGuide" styleClass="menuButton" text="Guide" />
+            </VBox>
+            <VBox fx:id="skinMenu" alignment="CENTER" managed="false" visible="false" spacing="16.0"
+                  AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                  AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+                <Label styleClass="guideTitle" text="Snake Skins" />
+                <ImageView fx:id="skinPreview" fitWidth="64" fitHeight="64" preserveRatio="true" smooth="false">
+                    <Image url="@res/snakehead.png" />
+                </ImageView>
+                <ComboBox fx:id="skinPicker" accessibleText="Snake skin" />
+                <Button onAction="#showMainMenu" styleClass="menuButton" text="Back" />
             </VBox>
             <VBox fx:id="settingsMenu" alignment="CENTER_LEFT" managed="false" visible="false" spacing="16.0"
                   AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"

@@ -27,7 +27,21 @@ public class Snake {
     private ImageView imageTail = new ImageView(imgInputTail);
     private int snakeDir = 270;
 
+    private final SnakeSkin skin;
+
+    SnakeSkin getSkin() {
+        return skin;
+    }
+
     public Snake(int x, int y, boolean noBorder, Obstacle obstacle) {
+        this(x, y, noBorder, obstacle, SnakeSkin.CLASSIC);
+    }
+
+    Snake(int x, int y, boolean noBorder, Obstacle obstacle, SnakeSkin skin) {
+        this.skin = skin;
+        for (ImageView sprite : List.of(imageHead, imageBody, imageTurn, imageTail)) {
+            skin.applyTo(sprite);
+        }
         this.obstacle = obstacle;
         this.noBorder = noBorder;
         this.head.setLocation(x / 2, y / 2);
