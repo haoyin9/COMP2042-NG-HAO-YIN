@@ -78,23 +78,23 @@
                 <Label styleClass="guideHeading" text="Coins" />
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/redcoin.png" /></ImageView>
-                    <Label styleClass="guideText" text="Red · 5 points" />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10.0">
-                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/goldcoin.png" /></ImageView>
-                    <Label styleClass="guideText" text="Gold · 15 points. 10s of wall wrap and collision immunity." />
+                    <Label styleClass="guideText" text="Red · 10 points" />
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/bluecoin.png" /></ImageView>
-                    <Label styleClass="guideText" text="Blue · 5 points. Wrap through walls until the next coin." />
-                </HBox>
-                <HBox alignment="CENTER_LEFT" spacing="10.0">
-                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/silvercoin.png" /></ImageView>
-                    <Label styleClass="guideText" text="Silver · 5 points. Adds 10 rocks to the board." />
+                    <Label styleClass="guideText" text="Blue · 20 points. Wrap through walls until the next coin." />
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/rainbowcoin.png" /></ImageView>
-                    <Label styleClass="guideText" text="Rainbow · 5 points. Speeds up the snake until the next coin." />
+                    <Label styleClass="guideText" text="Rainbow · 30 points. Speeds up the snake until the next coin." />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/silvercoin.png" /></ImageView>
+                    <Label styleClass="guideText" text="Silver · 40 points. Adds 10 rocks to the board." />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/goldcoin.png" /></ImageView>
+                    <Label styleClass="guideText" text="Gold · 50 points. 10s of wall wrap and collision immunity." />
                 </HBox>
                 <Button fx:id="backButton" onAction="#showMainMenu" styleClass="menuButton" text="Back" />
             </VBox>
