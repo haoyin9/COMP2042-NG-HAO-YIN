@@ -33,7 +33,7 @@ class ObstacleTest {
     }
 
     @Test
-    void silverPickupsPlaceOneRockWithClearanceFromEverySegment() {
+    void silverPickupsPlaceOneRockWithHeadClearance() {
         Obstacle obstacle = new Obstacle(20, 20);
         Point head = new Point(10, 10);
         List<Point> body = List.of(new Point(11, 10), new Point(12, 10));
@@ -42,12 +42,21 @@ class ObstacleTest {
             obstacle.newObstacles(head, body, head, 1);
             assertEquals(count, obstacle.getObstacles().size());
             Point rock = obstacle.getObstacles().getLast();
-            for (Point segment : List.of(head, body.getFirst(), body.getLast())) {
-                assertTrue(Math.max(Math.abs(rock.x - segment.x), Math.abs(rock.y - segment.y)) >= 5);
-            }
+            assertTrue(Math.max(Math.abs(rock.x - head.x), Math.abs(rock.y - head.y)) >= 5);
+            assertTrue(!body.contains(rock));
         }
         org.junit.jupiter.api.Assertions.assertFalse(obstacle.hasRoomForRock());
         assertEquals(10, obstacle.getObstacles().size());
+    }
+
+    @Test
+    void rockCanSpawnBesideTailButCannotOccupySnakeCells() {
+        Obstacle board = new Obstacle(6, 2);
+        Point head = new Point(0, 0);
+        List<Point> body = List.of(new Point(5, 0), new Point(4, 0), new Point(3, 0),
+                new Point(2, 0), new Point(1, 0));
+        board.newObstacles(head, body, head, 1);
+        assertEquals(List.of(new Point(5, 1)), board.getObstacles());
     }
 
     @Test

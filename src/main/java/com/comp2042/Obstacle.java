@@ -42,8 +42,7 @@ public class Obstacle {
 
         Set<Point> blocked = new HashSet<>(obstacles);
         Set<Point> occupied = new HashSet<>(blocked);
-        List<Point> snakeCells = new ArrayList<>(body);
-        snakeCells.add(head);
+        occupied.addAll(body);
         occupied.add(coin);
         occupied.addAll(bombs);
 
@@ -51,7 +50,7 @@ public class Obstacle {
         for (int row = 0; row < y; row++) {
             for (int column = 0; column < x; column++) {
                 Point cell = new Point(column, row);
-                if (!occupied.contains(cell) && snakeCells.stream().noneMatch(segment -> withinFourCells(cell, segment))) {
+                if (!withinFourCells(cell, head) && !occupied.contains(cell)) {
                     available.add(cell);
                 }
             }
