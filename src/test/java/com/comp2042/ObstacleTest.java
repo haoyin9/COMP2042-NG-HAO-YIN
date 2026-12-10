@@ -13,6 +13,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ObstacleTest {
     @Test
+    void silverCoinPlacesTenRocksOnTheStandardBoard() {
+        Obstacle obstacle = new Obstacle(20, 20);
+        Point head = new Point(10, 10);
+        obstacle.newObstacles(head, List.of(new Point(11, 10)), head, Obstacle.SILVER_OBSTACLE_COUNT);
+        assertEquals(10, obstacle.getObstacles().size());
+    }
+
+    @Test
     void capsTotalObstaclesAcrossPlacements() {
         Obstacle obstacle = new Obstacle(20, 20);
         Point head = new Point(10, 10);

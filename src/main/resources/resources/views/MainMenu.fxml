@@ -90,7 +90,7 @@
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/silvercoin.png" /></ImageView>
-                    <Label styleClass="guideText" text="Silver · 5 points. Adds obstacles to the board." />
+                    <Label styleClass="guideText" text="Silver · 5 points. Adds 10 rocks to the board." />
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/rainbowcoin.png" /></ImageView>
