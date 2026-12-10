@@ -93,3 +93,13 @@
     -fx-background-radius: 4;
     -fx-padding: 5 8;
 }
+
+.menuBackdrop {
+    -fx-background-color: linear-gradient(to bottom right, #244c45, #50816b 55%, #284e46);
+}
+
+#backgroundPane {
+    -fx-background-color: #518069, #c5dfb7,
+        radial-gradient(center 50% 38%, radius 80%, #fbf8d9, #e0edc8 65%, #bfdab4);
+    -fx-background-insets: 0, 4, 7;
+}

@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
@@ -29,11 +30,14 @@ public class GameView {
     public Label gameOverLabel;
     public Label gameWonLabel;
     public Label scoreLabel;
+    private VBox scorePanel;
     private Label goldCountdownLabel;
     private Button playAgainButton;
     private Button exitToMenuButton;
     private HBox roundActions;
 
+    private final Image boardBackground = new Image(
+            GameView.class.getResource("/resources/views/res/grass.jpg").toExternalForm());
     private Game game;
     private double initX;
     private double initY;
@@ -67,7 +71,11 @@ public class GameView {
         scoreLabel.setId("scoreLabel");
         scoreLabel.getStylesheets().add(css);
         scoreLabel.setFont(new Font("Arial", 20));
-        scoreLabel.setVisible(true);
+        gameOverLabel.managedProperty().bind(gameOverLabel.visibleProperty());
+        gameWonLabel.managedProperty().bind(gameWonLabel.visibleProperty());
+        scorePanel = new VBox(4, gameOverLabel, gameWonLabel, scoreLabel);
+        scorePanel.setAlignment(Pos.BOTTOM_CENTER);
+        scorePanel.setMouseTransparent(true);
 
         goldCountdownLabel = new Label();
         goldCountdownLabel.setId("goldCountdownLabel");
@@ -85,6 +93,10 @@ public class GameView {
         roundActions.setVisible(false);
         roundActions.managedProperty().bind(roundActions.visibleProperty());
         resizeRoundActions(false);
+    }
+
+    VBox getScorePanel() {
+        return scorePanel;
     }
 
     HBox getRoundActions() {
@@ -130,8 +142,7 @@ public class GameView {
     }
 
     public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc, boolean a, int b) {
-        gc.setFill(game.getColor());
-        gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
+        drawBoardBackground(gc);
 
         gc.setFill(obstacle.getColor());
         for (Point point : obstacle.getObstacles()) {
@@ -151,8 +162,7 @@ public class GameView {
     }
 
     private void drawGrid(Coin coin, Snake snek, GraphicsContext gc) {
-        gc.setFill(game.getColor());
-        gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
+        drawBoardBackground(gc);
 
         gc.drawImage(coin.getImage(), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
 
@@ -163,6 +173,13 @@ public class GameView {
         }
 
         drawHead(snek);
+    }
+
+    private void drawBoardBackground(GraphicsContext gc) {
+        gc.save();
+        gc.setImageSmoothing(false);
+        gc.drawImage(boardBackground, 0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
+        gc.restore();
     }
 
     private void drawHead(Snake snek) {
@@ -229,6 +246,7 @@ public class GameView {
     }
 
     void showRoundOutcome(boolean won, boolean lost) {
+        scorePanel.setAlignment(won || lost ? Pos.TOP_CENTER : Pos.BOTTOM_CENTER);
         gameWonLabel.setVisible(won);
         gameOverLabel.setVisible(lost);
         roundActions.setVisible(won || lost);
