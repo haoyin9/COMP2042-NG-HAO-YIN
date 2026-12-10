@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 public class Obstacle {
-    static final int SILVER_OBSTACLE_COUNT = 10;
+    private static final int MAX_ROCKS = 10;
     private static final int MIN_OBSTACLE_DISTANCE = 3;
     private static final int[][] NEIGHBORS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
@@ -25,27 +25,31 @@ public class Obstacle {
        this.y = y;
     }
 
+    boolean hasRoomForRock() {
+        return obstacles.size() < MAX_ROCKS;
+    }
+
     public void newObstacles(Snake snek, Coin coin, int amount) {
         newObstacles(snek.getHead(), snek.getBody(), coin.getPos(), amount);
     }
 
     void newObstacles(Point head, List<Point> body, Point coin, int amount) {
-        amount = Math.min(amount, SILVER_OBSTACLE_COUNT - obstacles.size());
+        amount = Math.min(amount, MAX_ROCKS - obstacles.size());
         if (amount <= 0) {
             return;
         }
 
         Set<Point> blocked = new HashSet<>(obstacles);
         Set<Point> occupied = new HashSet<>(blocked);
-        occupied.add(head);
-        occupied.addAll(body);
+        List<Point> snakeCells = new ArrayList<>(body);
+        snakeCells.add(head);
         occupied.add(coin);
 
         List<Point> available = new ArrayList<>();
         for (int row = 0; row < y; row++) {
             for (int column = 0; column < x; column++) {
                 Point cell = new Point(column, row);
-                if (!occupied.contains(cell)) {
+                if (!occupied.contains(cell) && snakeCells.stream().noneMatch(segment -> withinFourCells(cell, segment))) {
                     available.add(cell);
                 }
             }
@@ -67,6 +71,10 @@ public class Obstacle {
                 blocked.remove(cell);
             }
         }
+    }
+
+    private boolean withinFourCells(Point cell, Point segment) {
+        return Math.max(Math.abs(cell.x - segment.x), Math.abs(cell.y - segment.y)) <= 4;
     }
 
     private boolean keepsBoardConnected(Point head, Set<Point> blocked) {

@@ -13,10 +13,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ObstacleTest {
     @Test
-    void silverCoinPlacesTenRocksOnTheStandardBoard() {
+    void silverPickupsPlaceOneRockWithClearanceFromEverySegment() {
         Obstacle obstacle = new Obstacle(20, 20);
         Point head = new Point(10, 10);
-        obstacle.newObstacles(head, List.of(new Point(11, 10)), head, Obstacle.SILVER_OBSTACLE_COUNT);
+        List<Point> body = List.of(new Point(11, 10), new Point(12, 10));
+        for (int count = 1; count <= 10; count++) {
+            assertTrue(obstacle.hasRoomForRock());
+            obstacle.newObstacles(head, body, head, 1);
+            assertEquals(count, obstacle.getObstacles().size());
+            Point rock = obstacle.getObstacles().getLast();
+            for (Point segment : List.of(head, body.getFirst(), body.getLast())) {
+                assertTrue(Math.max(Math.abs(rock.x - segment.x), Math.abs(rock.y - segment.y)) >= 5);
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertFalse(obstacle.hasRoomForRock());
         assertEquals(10, obstacle.getObstacles().size());
     }
 
@@ -41,21 +51,17 @@ class ObstacleTest {
 
         obstacle.newObstacles(head, body, coin, 10);
 
-        assertEquals(1, obstacle.getObstacles().size());
-        Point placed = obstacle.getObstacles().getFirst();
-        assertTrue(Set.of(new Point(0, 0), new Point(0, 1), new Point(2, 1)).contains(placed));
-        obstacle.newObstacles(head, body, coin, 10);
-        assertEquals(List.of(placed), obstacle.getObstacles());
+        assertTrue(obstacle.getObstacles().isEmpty());
     }
 
     @Test
     void refusesToBlockTheOnlyRouteToAnEmptyPartOfTheBoard() {
-        Obstacle obstacle = new Obstacle(4, 1);
+        Obstacle obstacle = new Obstacle(7, 1);
         Point head = new Point(0, 0);
 
         obstacle.newObstacles(head, List.of(), head, 1);
 
-        assertEquals(List.of(new Point(3, 0)), obstacle.getObstacles());
+        assertEquals(List.of(new Point(6, 0)), obstacle.getObstacles());
     }
 
     @Test
@@ -84,7 +90,7 @@ class ObstacleTest {
 
     @Test
     void repeatedPlacementsKeepTwoClearCellsBetweenObstacles() {
-        Obstacle obstacle = new Obstacle(12, 12);
+        Obstacle obstacle = new Obstacle(20, 20);
         Point head = new Point(1, 1);
         List<Point> body = List.of(new Point(2, 1));
         Point coin = new Point(3, 3);

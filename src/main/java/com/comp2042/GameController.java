@@ -15,6 +15,7 @@ public class GameController {
     static final int COIN_ROLL_COUNT = 24;
     private static final int SILVER_GUARANTEE_AFTER = 5;
 
+    private int pickupsSinceSilver;
     private Snake snek;
     private Coin coin;
     private GameView gameView;
@@ -82,6 +83,7 @@ public class GameController {
             }
 
             if (!snek.getDead() && snek.ateCoin(coin)) {
+                pickupsSinceSilver = coin instanceof SilverCoin ? 0 : pickupsSinceSilver + 1;
                 powerCoin();
                 game.incScore();
                 if (game.gameWon()) {
@@ -183,6 +185,7 @@ public class GameController {
         stopGoldPower();
         audio.stopAll();
 
+        pickupsSinceSilver = 0;
         obstacle.reset();
         snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle, snek.getSkin());
         coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
@@ -215,7 +218,7 @@ public class GameController {
             animation.setRate(game.getSpeed() + tempCoin.getSpeedBonus());
         } else if (coin.getClass().equals(SilverCoin.class)){
             int previousCount = obstacle.getObstacles().size();
-            obstacle.newObstacles(snek, coin, Obstacle.SILVER_OBSTACLE_COUNT);
+            obstacle.newObstacles(snek, coin, 1);
             game.decMaxScore(obstacle.getObstacles().size() - previousCount);
         } else if (coin.getClass().equals(BlueCoin.class)) {
             snek.ignoreBorders(true);
@@ -230,10 +233,10 @@ public class GameController {
     private void newCoin() {
         boolean powerUpsEnabled = game.isPowerUp();
         int roll = powerUpsEnabled ? new Random().nextInt(COIN_ROLL_COUNT) : 0;
-        boolean silverAllowed = powerUpsEnabled && obstacle.getObstacles().isEmpty();
+        boolean silverAllowed = powerUpsEnabled && obstacle.hasRoomForRock();
         int width = game.getWidth();
         int height = game.getHeight();
-        coin = switch (coinTypeFor(roll, silverAllowed, game.getCoinsCollected())) {
+        coin = switch (coinTypeFor(roll, silverAllowed, pickupsSinceSilver)) {
             case GOLD -> new GoldCoin(width, height, snek, obstacle);
             case RAINBOW -> new RainbowCoin(width, height, snek, obstacle);
             case BLUE -> new BlueCoin(width, height, snek, obstacle);
@@ -244,8 +247,8 @@ public class GameController {
 
     enum CoinType { RED, GOLD, RAINBOW, BLUE, SILVER }
 
-    static CoinType coinTypeFor(int roll, boolean silverAllowed, int coinsCollected) {
-        if (silverAllowed && coinsCollected >= SILVER_GUARANTEE_AFTER) {
+    static CoinType coinTypeFor(int roll, boolean silverAllowed, int pickupsSinceSilver) {
+        if (silverAllowed && pickupsSinceSilver >= SILVER_GUARANTEE_AFTER) {
             return CoinType.SILVER;
         }
         return switch (roll) {
