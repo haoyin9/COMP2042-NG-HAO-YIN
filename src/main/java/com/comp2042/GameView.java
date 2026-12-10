@@ -133,7 +133,7 @@ public class GameView {
 
     private void resizeRoundActions(boolean fullscreen) {
         roundActions.setSpacing(fullscreen ? 24 : 12);
-        Font font = Font.font(fullscreen ? 24 : 15);
+        Font font = Font.font("SF Pixelate", fullscreen ? 24 : 15);
         for (Button button : new Button[] { playAgainButton, exitToMenuButton }) {
             button.setFont(font);
             button.setMinSize(fullscreen ? 210 : 130, fullscreen ? 60 : 38);

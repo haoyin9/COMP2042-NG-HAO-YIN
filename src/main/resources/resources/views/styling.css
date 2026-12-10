@@ -106,3 +106,10 @@
         radial-gradient(center 50% 38%, radius 80%, #fbf8d9, #e0edc8 65%, #bfdab4);
     -fx-background-insets: 0, 4, 7;
 }
+#settingsMenu .radio-button,
+#skinPicker,
+#skinPicker .list-cell,
+.combo-box-popup .list-cell {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 14;
+}
