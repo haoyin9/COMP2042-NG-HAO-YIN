@@ -2,9 +2,12 @@ package com.comp2042;
 
 import javafx.scene.paint.Color;
 
-import java.awt.*;
+import java.awt.Point;
 import java.util.ArrayList;
-import java.util.Random;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class Obstacle {
     private Color color = Color.BLACK;
@@ -18,17 +21,30 @@ public class Obstacle {
     }
 
     public void newObstacles(Snake snek, Coin coin, int amount) {
-        if (obstacles.size() > 50) {
+        newObstacles(snek.getHead(), snek.getBody(), coin.getPos(), amount);
+    }
+
+    void newObstacles(Point head, List<Point> body, Point coin, int amount) {
+        if (amount <= 0 || obstacles.size() > 50) {
             return;
         }
-        Random rnd = new Random();
-        Point p;
-        for (int i=0; i<amount; i++) {
-            do {
-                p = new Point(rnd.nextInt(x) + 1, rnd.nextInt(y));
-            } while (coin.getPos().equals(p) || snek.getBody().contains(p) || snek.getHead().equals(p));
-            obstacles.add(p);
+
+        Set<Point> occupied = new HashSet<>(obstacles);
+        occupied.add(head);
+        occupied.addAll(body);
+        occupied.add(coin);
+
+        List<Point> available = new ArrayList<>();
+        for (int row = 0; row < y; row++) {
+            for (int column = 0; column < x; column++) {
+                Point cell = new Point(column, row);
+                if (!occupied.contains(cell)) {
+                    available.add(cell);
+                }
+            }
         }
+        Collections.shuffle(available);
+        obstacles.addAll(available.subList(0, Math.min(amount, available.size())));
     }
 
     public Color getColor() {

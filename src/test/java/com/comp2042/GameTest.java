@@ -9,9 +9,11 @@ class GameTest {
     void replayRestoresTheOriginalWinTargetAfterObstacles() {
         Game game = new Game(3, 3, true, 'N');
         game.decMaxScore(3);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 3; i++) {
             game.incScore();
+            assertFalse(game.gameWon());
         }
+        game.incScore();
         assertTrue(game.gameWon());
 
         game.resetScore();
