@@ -98,7 +98,10 @@
 }
 
 .menuBackdrop {
-    -fx-background-color: linear-gradient(to bottom right, #244c45, #50816b 55%, #284e46);
+    -fx-background-image: url("res/menu-snake-field.png");
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-background-repeat: no-repeat;
 }
 
 #backgroundPane {
