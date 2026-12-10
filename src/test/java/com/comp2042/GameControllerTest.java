@@ -52,16 +52,36 @@ class GameControllerTest {
 
     @Test
     void mapsDistinctRollsToSpecialCoins() {
-        assertEquals(GOLD, GameController.coinTypeFor(1, true));
-        assertEquals(RAINBOW, GameController.coinTypeFor(2, true));
-        assertEquals(BLUE, GameController.coinTypeFor(3, true));
-        assertEquals(SILVER, GameController.coinTypeFor(4, true));
+        assertEquals(GOLD, GameController.coinTypeFor(1, true, 1));
+        assertEquals(RAINBOW, GameController.coinTypeFor(2, true, 1));
+        assertEquals(BLUE, GameController.coinTypeFor(3, true, 1));
+        assertEquals(SILVER, GameController.coinTypeFor(4, true, 1));
     }
 
     @Test
     void usesRedCoinForDefaultRollsAndWhenSilverIsBlocked() {
-        assertEquals(RED, GameController.coinTypeFor(0, true));
-        assertEquals(RED, GameController.coinTypeFor(11, true));
-        assertEquals(RED, GameController.coinTypeFor(4, false));
+        assertEquals(RED, GameController.coinTypeFor(0, true, 1));
+        assertEquals(RED, GameController.coinTypeFor(11, true, 1));
+        assertEquals(RED, GameController.coinTypeFor(4, false, 1));
+    }
+
+    @Test
+    void guaranteesSilverAfterFivePickupsAndStartsFreshOnReplay() {
+        Game game = new Game(20, 20, true, 'N');
+        for (int i = 0; i < 4; i++) {
+            game.incScore();
+        }
+        assertEquals(RED, GameController.coinTypeFor(0, true, game.getCoinsCollected()));
+        assertEquals(SILVER, GameController.coinTypeFor(4, true, game.getCoinsCollected()));
+
+        game.incScore();
+        for (int roll = 0; roll < 12; roll++) {
+            assertEquals(SILVER, GameController.coinTypeFor(roll, true, game.getCoinsCollected()));
+        }
+        assertEquals(RED, GameController.coinTypeFor(4, false, game.getCoinsCollected()));
+        assertEquals(GOLD, GameController.coinTypeFor(1, false, game.getCoinsCollected()));
+
+        game.resetScore();
+        assertEquals(RED, GameController.coinTypeFor(0, true, game.getCoinsCollected()));
     }
 }

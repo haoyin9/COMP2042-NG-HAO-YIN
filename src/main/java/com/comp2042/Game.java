@@ -45,6 +45,10 @@ public class Game {
         score++;
     }
 
+    int getCoinsCollected() {
+        return score;
+    }
+
     public void decMaxScore(int num) {
         this.maxScore -= num;
     }

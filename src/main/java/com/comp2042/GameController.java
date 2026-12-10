@@ -12,6 +12,8 @@ import javafx.util.Duration;
 import java.util.Random;
 
 public class GameController {
+    private static final int SILVER_GUARANTEE_AFTER = 5;
+
     private Snake snek;
     private Coin coin;
     private GameView gameView;
@@ -203,10 +205,12 @@ public class GameController {
     }
 
     private void newCoin() {
-        int roll = game.isPowerUp() ? new Random().nextInt(12) : 0;
+        boolean powerUpsEnabled = game.isPowerUp();
+        int roll = powerUpsEnabled ? new Random().nextInt(12) : 0;
+        boolean silverAllowed = powerUpsEnabled && obstacle.getObstacles().isEmpty();
         int width = game.getWidth();
         int height = game.getHeight();
-        coin = switch (coinTypeFor(roll, obstacle.getObstacles().isEmpty())) {
+        coin = switch (coinTypeFor(roll, silverAllowed, game.getCoinsCollected())) {
             case GOLD -> new GoldCoin(width, height, snek, obstacle);
             case RAINBOW -> new RainbowCoin(width, height, snek, obstacle);
             case BLUE -> new BlueCoin(width, height, snek, obstacle);
@@ -217,12 +221,15 @@ public class GameController {
 
     enum CoinType { RED, GOLD, RAINBOW, BLUE, SILVER }
 
-    static CoinType coinTypeFor(int roll, boolean hasNoObstacles) {
+    static CoinType coinTypeFor(int roll, boolean silverAllowed, int coinsCollected) {
+        if (silverAllowed && coinsCollected >= SILVER_GUARANTEE_AFTER) {
+            return CoinType.SILVER;
+        }
         return switch (roll) {
             case 1 -> CoinType.GOLD;
             case 2 -> CoinType.RAINBOW;
             case 3 -> CoinType.BLUE;
-            case 4 -> hasNoObstacles ? CoinType.SILVER : CoinType.RED;
+            case 4 -> silverAllowed ? CoinType.SILVER : CoinType.RED;
             default -> CoinType.RED;
         };
     }
