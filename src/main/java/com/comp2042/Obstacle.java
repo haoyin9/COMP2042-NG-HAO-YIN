@@ -84,14 +84,14 @@ public class Obstacle {
         return visited.size() == x * y - blocked.size();
     }
 
-    Point resolveDestination(Point next, boolean wrap) {
+    Point resolveDestination(Point next, boolean wrap, boolean invincible) {
         if (!isInside(next)) {
-            if (!wrap) {
+            if (!wrap && !invincible) {
                 return null;
             }
             next = new Point(Math.floorMod(next.x, x), Math.floorMod(next.y, y));
         }
-        return obstacles.contains(next) ? null : next;
+        return !invincible && obstacles.contains(next) ? null : next;
     }
 
     private boolean isInside(Point cell) {

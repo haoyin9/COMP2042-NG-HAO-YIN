@@ -4,8 +4,9 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.paint.Color;
 
-import java.awt.*;
+import java.awt.Point;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Snake {
     private Color headColor = Color.web("2eb872");
@@ -34,6 +35,10 @@ public class Snake {
     }
 
     public void move(char dir) {
+        move(dir, false);
+    }
+
+    void move(char dir, boolean invincible) {
         Point next = new Point(head);
         switch (dir) {
             case 'U':
@@ -59,7 +64,7 @@ public class Snake {
                 return;
         }
 
-        Point destination = obstacle.resolveDestination(next, ignoreBorders || noBorder);
+        Point destination = obstacle.resolveDestination(next, ignoreBorders || noBorder, invincible);
         if (destination == null) {
             dead = true;
             return;
@@ -67,9 +72,14 @@ public class Snake {
 
         body.add(new Point(head));
         head.setLocation(destination);
-        if (body.size() > 4 && hitSelf() && !body.get(0).equals(head)) {
+        if (isFatalSelfCollision(head, body, invincible)) {
             dead = true;
         }
+    }
+
+    static boolean isFatalSelfCollision(Point head, List<Point> body, boolean invincible) {
+        // Index zero is the tail, which leaves its cell on a move without a coin.
+        return !invincible && body.lastIndexOf(head) > 0;
     }
 
     public int getBodyDir(int bodyCount) {

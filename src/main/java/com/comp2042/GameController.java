@@ -47,31 +47,37 @@ public class GameController {
         lastKey = KeyCode.LEFT;
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getSpeed());
+        goldCountdown.setCycleCount(Game.GOLD_POWER_SECONDS);
         stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         stage.setFullScreenExitHint("Press Esc for the menu or minus for windowed mode");
         stage.fullScreenProperty().addListener((property, previous, fullscreen) ->
                 gameView.resizeBoard(stage, fullscreen, this.obstacle, this.snek, this.coin));
         stage.setOnHidden(event -> {
             animation.stop();
+            stopGoldPower();
             audio.stopAll();
         });
     }
 
     private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> tick()));
+    private final Timeline goldCountdown = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+        game.tickGoldPower();
+        gameView.updateGoldCountdown(game.getGoldSecondsRemaining());
+    }));
 
     private void tick() {
         if (snek.getDead() || game.gameWon()) {
             return;
         } else {
-
+            boolean invincible = game.getGoldSecondsRemaining() > 0;
             if (key.equals(KeyCode.LEFT)) {
-                snek.move('L');
+                snek.move('L', invincible);
             } else if (key.equals(KeyCode.RIGHT)) {
-                snek.move('R');
+                snek.move('R', invincible);
             } else if (key.equals(KeyCode.UP)) {
-                snek.move('U');
+                snek.move('U', invincible);
             } else if (key.equals(KeyCode.DOWN)) {
-                snek.move('D');
+                snek.move('D', invincible);
             }
 
             if (!snek.getDead() && snek.ateCoin(coin)) {
@@ -79,6 +85,7 @@ public class GameController {
                 game.incScore();
                 if (game.gameWon()) {
                     animation.stop();
+                    stopGoldPower();
                     audio.finishRound(true);
                     gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
                     gameView.showRoundOutcome(true, false);
@@ -97,6 +104,7 @@ public class GameController {
 
             if (snek.getDead()) {
                 animation.stop();
+                stopGoldPower();
                 audio.finishRound(false);
                 gameView.showRoundOutcome(false, true);
             }
@@ -111,6 +119,9 @@ public class GameController {
                 audio.startMusic();
             }
             animation.play();
+            if (game.getGoldSecondsRemaining() > 0) {
+                goldCountdown.play();
+            }
             if (!keyPressed && canChangeDirection(key, direction)) {
                 lastKey = key;
                 key = direction;
@@ -121,6 +132,7 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.P)) {
             animation.stop();
+            goldCountdown.pause();
             audio.pauseMusic();
         }
 
@@ -167,6 +179,7 @@ public class GameController {
 
     void reset() {
         animation.stop();
+        stopGoldPower();
         audio.stopAll();
 
         obstacle.reset();
@@ -187,6 +200,12 @@ public class GameController {
         stage.getScene().getRoot().requestFocus();
     }
 
+    private void stopGoldPower() {
+        goldCountdown.stop();
+        game.clearGoldPower();
+        gameView.updateGoldCountdown(0);
+    }
+
     private void powerCoin() {
         animation.setRate(game.getSpeed());
         snek.ignoreBorders(false);
@@ -200,6 +219,10 @@ public class GameController {
             game.decMaxScore(obstacle.getObstacles().size() - previousCount);
         } else if (coin.getClass().equals(BlueCoin.class)) {
             snek.ignoreBorders(true);
+        } else if (coin.getClass().equals(GoldCoin.class)) {
+            game.activateGoldPower();
+            gameView.updateGoldCountdown(game.getGoldSecondsRemaining());
+            goldCountdown.playFromStart();
         }
         game.addPoints(coin.getPoints());
     }

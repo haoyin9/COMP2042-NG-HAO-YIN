@@ -29,6 +29,7 @@ public class GameView {
     public Label gameOverLabel;
     public Label gameWonLabel;
     public Label scoreLabel;
+    private Label goldCountdownLabel;
     private Button playAgainButton;
     private Button exitToMenuButton;
     private HBox roundActions;
@@ -68,6 +69,12 @@ public class GameView {
         scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
 
+        goldCountdownLabel = new Label();
+        goldCountdownLabel.setId("goldCountdownLabel");
+        goldCountdownLabel.getStylesheets().add(css);
+        goldCountdownLabel.setVisible(false);
+        goldCountdownLabel.setMouseTransparent(true);
+
         playAgainButton = new Button("Play Again");
         playAgainButton.setOnAction(event -> playAgain.run());
         exitToMenuButton = new Button("Exit to Menu");
@@ -82,6 +89,15 @@ public class GameView {
 
     HBox getRoundActions() {
         return roundActions;
+    }
+
+    Label getGoldCountdownLabel() {
+        return goldCountdownLabel;
+    }
+
+    void updateGoldCountdown(int seconds) {
+        goldCountdownLabel.setText("Invincible " + seconds + "s");
+        goldCountdownLabel.setVisible(seconds > 0);
     }
 
     void resizeBoard(Stage stage, boolean fullscreen, Obstacle obstacle, Snake snek, Coin coin) {
@@ -99,6 +115,7 @@ public class GameView {
         gameOverLabel.setStyle(fullscreen ? "-fx-font-size: 50;" : "");
         gameWonLabel.setStyle(fullscreen ? "-fx-font-size: 50;" : "");
         scoreLabel.setStyle(fullscreen ? "-fx-font-size: 35;" : "");
+        goldCountdownLabel.setStyle(fullscreen ? "-fx-font-size: 24;" : "");
         resizeRoundActions(fullscreen);
         drawGrid(coin, snek, obstacle, gc, false, 0);
     }
@@ -116,6 +133,11 @@ public class GameView {
         gc.setFill(game.getColor());
         gc.fillRect(0, 0, gridCanvas.getWidth(), gridCanvas.getHeight());
 
+        gc.setFill(obstacle.getColor());
+        for (Point point : obstacle.getObstacles()) {
+            gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
+        }
+
         gc.drawImage(coin.getImage(), (coin.getPos().x * game.getMultiplier()) * fullScale, (coin.getPos().y * game.getMultiplier()) * fullScale, game.getMultiplier() * fullScale - 3 * fullScale, game.getMultiplier() * fullScale - 3 * fullScale);
 
         int bodyIndex = 0;
@@ -126,10 +148,6 @@ public class GameView {
 
         drawHead(snek);
 
-        gc.setFill(obstacle.getColor());
-        for (Point point : obstacle.getObstacles()) {
-            gc.fillRect(point.x * game.getMultiplier() * fullScale, point.y * game.getMultiplier() * fullScale, game.getMultiplier() * fullScale, game.getMultiplier() * fullScale);
-        }
     }
 
     private void drawGrid(Coin coin, Snake snek, GraphicsContext gc) {

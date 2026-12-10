@@ -62,7 +62,7 @@
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/goldcoin.png" /></ImageView>
-                    <Label styleClass="guideText" text="Gold · 15 points" />
+                    <Label styleClass="guideText" text="Gold · 15 points. 15s of wall wrap and collision immunity." />
                 </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/bluecoin.png" /></ImageView>

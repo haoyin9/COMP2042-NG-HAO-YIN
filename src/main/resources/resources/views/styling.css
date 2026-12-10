@@ -84,3 +84,12 @@
     -fx-font-family: "SF Pixelate";
     -fx-font-size: 20;
 }
+
+#goldCountdownLabel {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 14;
+    -fx-text-fill: #402900;
+    -fx-background-color: #ffdf7e;
+    -fx-background-radius: 4;
+    -fx-padding: 5 8;
+}

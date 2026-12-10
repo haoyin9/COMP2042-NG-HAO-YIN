@@ -44,11 +44,22 @@ class ObstacleTest {
         obstacle.getObstacles().add(new Point(3, 1));
         obstacle.getObstacles().add(new Point(2, 0));
 
-        assertNull(obstacle.resolveDestination(new Point(-1, 1), true));
-        assertNull(obstacle.resolveDestination(new Point(2, 4), true));
-        assertNull(obstacle.resolveDestination(new Point(-1, 2), false));
-        assertEquals(new Point(3, 2), obstacle.resolveDestination(new Point(-1, 2), true));
-        assertEquals(new Point(1, 0), obstacle.resolveDestination(new Point(1, 4), true));
+        assertNull(obstacle.resolveDestination(new Point(-1, 1), true, false));
+        assertNull(obstacle.resolveDestination(new Point(2, 4), true, false));
+        assertNull(obstacle.resolveDestination(new Point(-1, 2), false, false));
+        assertEquals(new Point(3, 2), obstacle.resolveDestination(new Point(-1, 2), true, false));
+        assertEquals(new Point(1, 0), obstacle.resolveDestination(new Point(1, 4), true, false));
+    }
+
+    @Test
+    void goldPowerAllowsPassingThroughObstaclesAndWrappingWithoutBluePower() {
+        Obstacle obstacle = new Obstacle(4, 4);
+        Point blocked = new Point(3, 1);
+        obstacle.getObstacles().add(blocked);
+
+        assertNull(obstacle.resolveDestination(blocked, false, false));
+        assertEquals(blocked, obstacle.resolveDestination(blocked, false, true));
+        assertEquals(blocked, obstacle.resolveDestination(new Point(-1, 1), false, true));
     }
 
     @Test

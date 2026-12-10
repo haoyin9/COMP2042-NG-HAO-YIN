@@ -3,6 +3,8 @@ package com.comp2042;
 import javafx.scene.paint.Color;
 
 public class Game {
+    static final int GOLD_POWER_SECONDS = 15;
+
     private Color color = Color.web("feffe4");
     private int width;
     private int height;
@@ -13,6 +15,7 @@ public class Game {
     private double speed;
     private boolean powerUp;
     private boolean noBorder;
+    private int goldSecondsRemaining;
 
     public Game(int x, int y, boolean powerUp, char difficulty) {
         if (difficulty == 'E') {
@@ -47,6 +50,22 @@ public class Game {
 
     int getCoinsCollected() {
         return score;
+    }
+
+    void activateGoldPower() {
+        goldSecondsRemaining = GOLD_POWER_SECONDS;
+    }
+
+    void tickGoldPower() {
+        goldSecondsRemaining = Math.max(0, goldSecondsRemaining - 1);
+    }
+
+    int getGoldSecondsRemaining() {
+        return goldSecondsRemaining;
+    }
+
+    void clearGoldPower() {
+        goldSecondsRemaining = 0;
     }
 
     public void decMaxScore(int num) {

@@ -6,6 +6,30 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GameTest {
     @Test
+    void goldPowerLastsFifteenSecondsAndAnotherGoldCoinRefreshesIt() {
+        Game game = new Game(20, 20, true, 'N');
+        assertEquals(0, game.getGoldSecondsRemaining());
+        game.activateGoldPower();
+        assertEquals(15, game.getGoldSecondsRemaining());
+        game.tickGoldPower();
+        assertEquals(14, game.getGoldSecondsRemaining());
+        game.activateGoldPower();
+        assertEquals(15, game.getGoldSecondsRemaining());
+
+        for (int i = 0; i < 14; i++) {
+            game.tickGoldPower();
+        }
+        assertEquals(1, game.getGoldSecondsRemaining());
+        game.tickGoldPower();
+        game.tickGoldPower();
+        assertEquals(0, game.getGoldSecondsRemaining());
+
+        game.activateGoldPower();
+        game.clearGoldPower();
+        assertEquals(0, game.getGoldSecondsRemaining());
+    }
+
+    @Test
     void replayRestoresTheOriginalWinTargetAfterObstacles() {
         Game game = new Game(3, 3, true, 'N');
         game.decMaxScore(3);
