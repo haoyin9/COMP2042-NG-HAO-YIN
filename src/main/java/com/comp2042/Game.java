@@ -1,5 +1,7 @@
 package com.comp2042;
 
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.scene.paint.Color;
 
 public class Game {
@@ -11,7 +13,7 @@ public class Game {
     private int score;
     private int maxScore;
     private double multiplier;
-    private int scorePoints;
+    private final ReadOnlyIntegerWrapper scorePoints = new ReadOnlyIntegerWrapper();
     private double speed;
     private boolean powerUp;
     private boolean noBorder;
@@ -82,7 +84,7 @@ public class Game {
 
     public void resetScore() {
         score = 0;
-        scorePoints = 0;
+        scorePoints.set(0);
         maxScore = width * height - 2;
     }
 
@@ -95,11 +97,15 @@ public class Game {
     }
 
     public void addPoints(int n) {
-        scorePoints += n;
+        scorePoints.set(scorePoints.get() + n);
     }
 
     public int getScorePoints() {
-        return scorePoints;
+        return scorePoints.get();
+    }
+
+    ReadOnlyIntegerProperty scorePointsProperty() {
+        return scorePoints.getReadOnlyProperty();
     }
 
     public boolean isPowerUp() {

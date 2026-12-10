@@ -16,12 +16,18 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.util.prefs.Preferences;
+
 public class MainMenuController {
 
     private static final int X_VALUE = 20;
     private static final int Y_VALUE = 20;
     private static final boolean POWER_UP = true;
     private static final char DIFFICULTY = 'N';
+
+    private final Preferences records = Preferences.userNodeForPackage(MainMenuController.class);
+    private int highScore;
+    @FXML private Label highScoreLabel;
 
     private Scene gameScene;
 
@@ -41,6 +47,9 @@ public class MainMenuController {
 
     @FXML
     private void initialize() {
+        highScore = records.getInt("highScore", 0);
+        highScoreLabel.setText("Highest record : " + highScore);
+        highScoreLabel.visibleProperty().bind(mainMenu.visibleProperty());
         skinPicker.getItems().setAll(SnakeSkin.values());
         skinPicker.setValue(SnakeSkin.CLASSIC);
         skinPicker.valueProperty().addListener((property, previous, selected) -> selected.applyTo(skinPreview));
@@ -91,6 +100,13 @@ public class MainMenuController {
 
     private void launchSnake(Stage gameStage) {
         Game game = new Game(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
+        game.scorePointsProperty().addListener((property, previous, current) -> {
+            if (current.intValue() > highScore) {
+                highScore = current.intValue();
+                highScoreLabel.setText("Highest record : " + highScore);
+                records.putInt("highScore", highScore);
+            }
+        });
         Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
         Snake snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle, skinPicker.getValue());
         Coin coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
