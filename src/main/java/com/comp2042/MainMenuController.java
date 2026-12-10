@@ -125,8 +125,8 @@ public class MainMenuController {
 
         gameScene.addEventFilter(KeyEvent.KEY_PRESSED, controller::handle);
 
-        gameView.makeScene(gameScene, snek, coin, controller::reset, viewManager::returnToMainMenu);
-        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.getScorePanel(), gameView.getRoundActions());
+        gameView.makeScene(gameScene, snek, coin, controller::reset, viewManager::returnToMainMenu, controller::resume);
+        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.getScorePanel(), gameView.getRoundActions(), gameView.getPauseMenu());
         gamePane.setPadding(new Insets(GameView.BOARD_PADDING));
     }
 

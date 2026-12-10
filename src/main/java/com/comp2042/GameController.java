@@ -26,6 +26,7 @@ public class GameController {
 
     public static KeyCode key = KeyCode.LEFT;
     public static KeyCode lastKey = KeyCode.LEFT;
+    private boolean paused;
     private boolean keyPressed = false;
 
     private int legacyScoreMultiplier = 2;
@@ -129,16 +130,16 @@ public class GameController {
     }
 
     public void handle(KeyEvent event) {
+        if (paused) {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                Main.getViewManager().returnToMainMenu();
+                event.consume();
+            }
+            return;
+        }
         KeyCode direction = movementDirection(event.getCode());
         if (direction != null && !snek.getDead() && !game.gameWon()) {
-            if (animation.getStatus() != Animation.Status.RUNNING) {
-                audio.startMusic();
-            }
-            animation.play();
-            bombClock.play();
-            if (game.getGoldSecondsRemaining() > 0) {
-                goldCountdown.play();
-            }
+            startClocks();
             if (!keyPressed && canChangeDirection(key, direction)) {
                 lastKey = key;
                 key = direction;
@@ -147,11 +148,14 @@ public class GameController {
             }
         }
 
-        if (event.getCode().equals(KeyCode.P)) {
-            animation.stop();
+        if (event.getCode() == KeyCode.P && !snek.getDead() && !game.gameWon()) {
+            paused = true;
+            animation.pause();
             goldCountdown.pause();
             bombClock.pause();
             audio.pauseMusic();
+            gameView.showPauseMenu(true);
+            event.consume();
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {
@@ -195,7 +199,31 @@ public class GameController {
         };
     }
 
+    private void startClocks() {
+        if (animation.getStatus() != Animation.Status.RUNNING) {
+            audio.startMusic();
+            animation.play();
+            bombClock.play();
+            if (game.getGoldSecondsRemaining() > 0) {
+                goldCountdown.play();
+            }
+        }
+    }
+
+    void resume() {
+        if (paused) {
+            paused = false;
+            gameView.showPauseMenu(false);
+            if (animation.getStatus() == Animation.Status.PAUSED) {
+                startClocks();
+            }
+            stage.getScene().getRoot().requestFocus();
+        }
+    }
+
     void reset() {
+        paused = false;
+        gameView.showPauseMenu(false);
         animation.stop();
         bombClock.stop();
         stopGoldPower();

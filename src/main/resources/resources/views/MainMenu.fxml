@@ -74,7 +74,7 @@
                 <Label styleClass="guideText" wrapText="true"
                        text="Press WASD or the arrow keys to start and steer. Collect coins to grow and score. Avoid walls, obstacles and your own tail." />
                 <Label styleClass="guideText" wrapText="true"
-                       text="P pauses. A movement key resumes. Tab restarts. Esc returns to the menu." />
+                       text="P opens the pause menu. Select Resume to continue. Tab restarts. Esc returns to the menu." />
                 <Label styleClass="guideHeading" text="Coins" />
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/redcoin.png" /></ImageView>

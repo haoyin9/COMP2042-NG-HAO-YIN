@@ -35,6 +35,8 @@ public class GameView {
     private Button playAgainButton;
     private Button exitToMenuButton;
     private HBox roundActions;
+    private VBox pauseMenu;
+    private Button resumeButton;
 
     private final Image bombImage = new Image("resources/views/res/bomb.png");
     private final Image obstacleImage = new Image(
@@ -51,7 +53,7 @@ public class GameView {
         this.game = game;
     }
 
-    public void makeScene(Scene scene, Snake snek, Coin coin, Runnable playAgain, Runnable exitToMenu) {
+    public void makeScene(Scene scene, Snake snek, Coin coin, Runnable playAgain, Runnable exitToMenu, Runnable resume) {
         Scene gameScene = scene;
         gridCanvas = new Canvas(gameScene.getWidth(), gameScene.getHeight());
         initX = scene.getWidth();
@@ -96,7 +98,36 @@ public class GameView {
         roundActions.setAlignment(Pos.CENTER);
         roundActions.setVisible(false);
         roundActions.managedProperty().bind(roundActions.visibleProperty());
+        Label pausedTitle = new Label("Paused");
+        pausedTitle.setFont(Font.font("SF Pixelate", 24));
+        resumeButton = new Button("Resume");
+        resumeButton.setOnAction(event -> resume.run());
+        Button restart = new Button("Restart");
+        restart.setOnAction(event -> playAgain.run());
+        Button menu = new Button("Main Menu");
+        menu.setOnAction(event -> exitToMenu.run());
+        for (Button button : new Button[] { resumeButton, restart, menu }) {
+            button.setFont(Font.font("SF Pixelate", 18));
+            button.setPrefWidth(150);
+        }
+        pauseMenu = new VBox(10, pausedTitle, resumeButton, restart, menu);
+        pauseMenu.setAlignment(Pos.CENTER);
+        pauseMenu.setMaxSize(VBox.USE_PREF_SIZE, VBox.USE_PREF_SIZE);
+        pauseMenu.setStyle("-fx-background-color: #e0edc8; -fx-padding: 20; -fx-border-color: #518069;");
+        pauseMenu.setVisible(false);
+        pauseMenu.managedProperty().bind(pauseMenu.visibleProperty());
         resizeRoundActions(false);
+    }
+
+    VBox getPauseMenu() {
+        return pauseMenu;
+    }
+
+    void showPauseMenu(boolean visible) {
+        pauseMenu.setVisible(visible);
+        if (visible) {
+            resumeButton.requestFocus();
+        }
     }
 
     VBox getScorePanel() {
