@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import java.net.URL?>
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -99,12 +98,10 @@
                 </HBox>
                 <Button fx:id="backButton" onAction="#showMainMenu" styleClass="menuButton" text="Back" />
             </VBox>
+            <Label fx:id="highScoreLabel" AnchorPane.topAnchor="12" AnchorPane.rightAnchor="12" mouseTransparent="true"
+                   style="-fx-font-size: 16; -fx-text-fill: #203e31; -fx-background-color: #e0edc8; -fx-padding: 4 8;" />
             <Button text="Quit" styleClass="menuButton" AnchorPane.bottomAnchor="12" AnchorPane.leftAnchor="12"
                     visible="${mainMenu.visible}" onAction="#quitGame" />
         </children>
     </AnchorPane>
-    <Label fx:id="highScoreLabel" StackPane.alignment="TOP_RIGHT" mouseTransparent="true"
-           style="-fx-font-size: 16; -fx-text-fill: #203e31; -fx-background-color: #e0edc8; -fx-padding: 4 8;">
-        <StackPane.margin><Insets top="12" right="12" /></StackPane.margin>
-    </Label>
 </StackPane>
