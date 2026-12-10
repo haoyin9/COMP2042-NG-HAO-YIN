@@ -2,15 +2,110 @@
 
 <?import java.net.URL?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="backgroundPane" maxHeight="400.0" maxWidth="550.0" minHeight="400.0" minWidth="550.0" prefHeight="400.0" prefWidth="550.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.comp2042.MainMenuController">
+<StackPane styleClass="menuBackdrop" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.comp2042.MainMenuController">
     <stylesheets>
         <URL value="@styling.css" />
     </stylesheets>
-    <children>
-        <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="110.0" prefHeight="35.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <Button fx:id="btn_start" layoutY="180.0" minHeight="40.0" minWidth="115.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="115.0" styleClass="startAndQuitBtn" text="Start" textFill="WHITE" AnchorPane.leftAnchor="217.5" />
-    </children>
-</AnchorPane>
+    <AnchorPane id="backgroundPane" prefHeight="400.0" prefWidth="550.0" maxHeight="400.0" maxWidth="550.0">
+        <children>
+            <VBox fx:id="mainMenu" alignment="CENTER" spacing="14.0"
+                  AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                  AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+                <Label id="title" text="Snake Game" />
+                <Button fx:id="playButton" defaultButton="true" onAction="#handleStart" styleClass="menuButton" text="Play" />
+                <Button onAction="#showSkins" styleClass="menuButton" text="Skins" />
+                <Button fx:id="settingsButton" onAction="#showSettings" styleClass="menuButton" text="Settings" />
+                <Button onAction="#showGuide" styleClass="menuButton" text="Guide" />
+            </VBox>
+            <VBox fx:id="skinMenu" alignment="CENTER" managed="false" visible="false" spacing="16.0"
+                  AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                  AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+                <Label styleClass="guideTitle" text="Snake Skins" />
+                <HBox fx:id="skinPreview" alignment="CENTER">
+                    <ImageView fitWidth="48" fitHeight="48" rotate="90" smooth="false">
+                        <Image url="@res/snaketail.png" />
+                    </ImageView>
+                    <ImageView fitWidth="48" fitHeight="48" rotate="90" smooth="false">
+                        <Image url="@res/snakebody.png" />
+                    </ImageView>
+                    <ImageView fitWidth="48" fitHeight="48" rotate="90" smooth="false">
+                        <Image url="@res/snakehead.png" />
+                    </ImageView>
+                </HBox>
+                <ComboBox fx:id="skinPicker" accessibleText="Snake skin" />
+                <Button onAction="#showMainMenu" styleClass="menuButton" text="Back" />
+            </VBox>
+            <VBox fx:id="settingsMenu" alignment="CENTER_LEFT" managed="false" visible="false" spacing="16.0"
+                  AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                  AnchorPane.leftAnchor="44.0" AnchorPane.rightAnchor="44.0">
+                <fx:define>
+                    <ToggleGroup fx:id="displayModes" />
+                </fx:define>
+                <Label styleClass="guideTitle" text="Settings" />
+                <Label styleClass="guideHeading" text="Volume" />
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <Slider fx:id="volumeSlider" accessibleText="Master volume" max="100.0" value="100.0"
+                            blockIncrement="5.0" prefWidth="250.0" />
+                    <Label fx:id="volumeValue" styleClass="guideText" minWidth="44.0" />
+                </HBox>
+                <Label styleClass="guideHeading" text="Display Mode" />
+                <HBox spacing="18.0">
+                    <RadioButton text="Bordered Window" toggleGroup="$displayModes" selected="true" />
+                    <RadioButton fx:id="fullscreenOption" text="Full Screen" toggleGroup="$displayModes" />
+                </HBox>
+                <Button onAction="#showMainMenu" styleClass="menuButton" text="Back" />
+            </VBox>
+            <VBox fx:id="guideMenu" alignment="TOP_LEFT" managed="false" visible="false" spacing="5.0"
+                  AnchorPane.topAnchor="18.0" AnchorPane.bottomAnchor="18.0"
+                  AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="26.0">
+                <Label styleClass="guideTitle" text="How to Play" />
+                <Label styleClass="guideText" wrapText="true"
+                       text="Press WASD or the arrow keys to start and steer. Collect coins to grow and score. Avoid walls, obstacles and your own tail." />
+                <Label styleClass="guideText" wrapText="true"
+                       text="P opens the pause menu. Select Resume to continue. Tab restarts. Esc returns to the menu." />
+                <Label styleClass="guideHeading" text="Coins" />
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/redcoin.png" /></ImageView>
+                    <Label styleClass="guideText" text="Red · 10 points" />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/bluecoin.png" /></ImageView>
+                    <Label styleClass="guideText" text="Blue · 20 points. Wrap through walls until the next coin." />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/rainbowcoin.png" /></ImageView>
+                    <Label styleClass="guideText" text="Rainbow · 30 points. Speeds up the snake until the next coin." />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/silvercoin.png" /></ImageView>
+                    <Label styleClass="guideText" text="Silver · 40 points. Adds one rock. Stops appearing at 10 rocks." />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/goldcoin.png" /></ImageView>
+                    <Label styleClass="guideText" text="Gold · 50 points. 10s of wall wrap and collision immunity." />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/bomb.png" /></ImageView>
+                    <Label styleClass="guideText" wrapText="true" text="Bomb · Lose 50 points. Two appear every 30s and last 10s." />
+                </HBox>
+                <Button fx:id="backButton" onAction="#showMainMenu" styleClass="menuButton" text="Back" />
+            </VBox>
+            <Label fx:id="highScoreLabel" AnchorPane.topAnchor="12" AnchorPane.rightAnchor="12" mouseTransparent="true"
+                   style="-fx-font-size: 16; -fx-text-fill: #203e31; -fx-background-color: #e0edc8; -fx-padding: 4 8;" />
+            <Button text="Quit" styleClass="menuButton" AnchorPane.bottomAnchor="12" AnchorPane.leftAnchor="12"
+                    visible="${mainMenu.visible}" onAction="#quitGame" />
+        </children>
+    </AnchorPane>
+</StackPane>

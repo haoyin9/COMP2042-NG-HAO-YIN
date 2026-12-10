@@ -4,8 +4,9 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.paint.Color;
 
-import java.awt.*;
+import java.awt.Point;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Snake {
     private Color headColor = Color.web("2eb872");
@@ -13,8 +14,6 @@ public class Snake {
     private boolean dead = false;
     private final Point head = new Point();
     private final ArrayList<Point> body = new ArrayList<>();
-    private final int gx;
-    private final int gy;
     private boolean ignoreBorders = false;
     private boolean noBorder;
     private Obstacle obstacle;
@@ -28,66 +27,73 @@ public class Snake {
     private ImageView imageTail = new ImageView(imgInputTail);
     private int snakeDir = 270;
 
+    private final SnakeSkin skin;
+
+    SnakeSkin getSkin() {
+        return skin;
+    }
+
     public Snake(int x, int y, boolean noBorder, Obstacle obstacle) {
+        this(x, y, noBorder, obstacle, SnakeSkin.CLASSIC);
+    }
+
+    Snake(int x, int y, boolean noBorder, Obstacle obstacle, SnakeSkin skin) {
+        this.skin = skin;
+        for (ImageView sprite : List.of(imageHead, imageBody, imageTurn, imageTail)) {
+            skin.applyTo(sprite);
+        }
         this.obstacle = obstacle;
         this.noBorder = noBorder;
         this.head.setLocation(x / 2, y / 2);
         this.body.add(new Point(x / 2 + 1, y / 2));
-        this.gx = x;
-        this.gy = y;
     }
 
     public void move(char dir) {
-        body.add(new Point(head));
+        move(dir, false);
+    }
+
+    void move(char dir, boolean invincible) {
+        Point next = new Point(head);
         switch (dir) {
             case 'U':
                 snakeDir = 0;
-                head.translate(0, -1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, 1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), gy - 1);
-                }
+                next.translate(0, -1);
                 break;
 
             case 'D':
                 snakeDir = 180;
-                head.translate(0, 1);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(0, -1);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(head.getX(), 0);
-                }
+                next.translate(0, 1);
                 break;
 
             case 'L':
                 snakeDir = 270;
-                head.translate(-1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(gx - 1, head.getY());
-                }
+                next.translate(-1, 0);
                 break;
 
             case 'R':
                 snakeDir = 90;
-                head.translate(1, 0);
-                if (borderControl() && (!ignoreBorders && !noBorder) || obstacle.getObstacles().contains(head)) {
-                    head.translate(-1, 0);
-                    dead = true;
-                } else if (borderControl() && (ignoreBorders || noBorder)) {
-                    head.setLocation(0, head.getY());
-                }
+                next.translate(1, 0);
                 break;
+            default:
+                return;
         }
 
-        if (body.size() > 4 && hitSelf() && !body.get(0).equals(head)) {
+        Point destination = obstacle.resolveDestination(next, ignoreBorders || noBorder, invincible);
+        if (destination == null) {
+            dead = true;
+            return;
+        }
+
+        body.add(new Point(head));
+        head.setLocation(destination);
+        if (isFatalSelfCollision(head, body, invincible)) {
             dead = true;
         }
+    }
+
+    static boolean isFatalSelfCollision(Point head, List<Point> body, boolean invincible) {
+        // Index zero is the tail, which leaves its cell on a move without a coin.
+        return !invincible && body.lastIndexOf(head) > 0;
     }
 
     public int getBodyDir(int bodyCount) {
@@ -105,10 +111,6 @@ public class Snake {
             body.remove(0);
         }
         return head.equals(coin.getPos());
-    }
-
-    private boolean borderControl() {
-        return head.getX() < 0 || head.getY() < 0 || head.getX() >= gx || head.getY() >= gy;
     }
 
     public boolean hitSelf() {

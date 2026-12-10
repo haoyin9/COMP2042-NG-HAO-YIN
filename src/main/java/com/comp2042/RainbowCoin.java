@@ -10,8 +10,7 @@ public class RainbowCoin extends Coin {
     }
 
     public int getPoints() {
-        int points = 5;
-        return points;
+        return 30;
     }
 
     public double getSpeedBonus() {

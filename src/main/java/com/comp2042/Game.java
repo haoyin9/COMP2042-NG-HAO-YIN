@@ -1,18 +1,23 @@
 package com.comp2042;
 
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.scene.paint.Color;
 
 public class Game {
+    static final int GOLD_POWER_SECONDS = 10;
+
     private Color color = Color.web("feffe4");
     private int width;
     private int height;
     private int score;
     private int maxScore;
     private double multiplier;
-    private int scorePoints;
+    private final ReadOnlyIntegerWrapper scorePoints = new ReadOnlyIntegerWrapper();
     private double speed;
     private boolean powerUp;
     private boolean noBorder;
+    private int goldSecondsRemaining;
 
     public Game(int x, int y, boolean powerUp, char difficulty) {
         if (difficulty == 'E') {
@@ -45,8 +50,28 @@ public class Game {
         score++;
     }
 
+    int getCoinsCollected() {
+        return score;
+    }
+
+    void activateGoldPower() {
+        goldSecondsRemaining = GOLD_POWER_SECONDS;
+    }
+
+    void tickGoldPower() {
+        goldSecondsRemaining = Math.max(0, goldSecondsRemaining - 1);
+    }
+
+    int getGoldSecondsRemaining() {
+        return goldSecondsRemaining;
+    }
+
+    void clearGoldPower() {
+        goldSecondsRemaining = 0;
+    }
+
     public void decMaxScore(int num) {
-        this.maxScore -= (num - 1);
+        this.maxScore -= num;
     }
 
     public int getWidth() {
@@ -59,7 +84,7 @@ public class Game {
 
     public void resetScore() {
         score = 0;
-        scorePoints = 0;
+        scorePoints.set(0);
         maxScore = width * height - 2;
     }
 
@@ -72,11 +97,15 @@ public class Game {
     }
 
     public void addPoints(int n) {
-        scorePoints += n;
+        scorePoints.set(scorePoints.get() + n);
     }
 
     public int getScorePoints() {
-        return scorePoints;
+        return scorePoints.get();
+    }
+
+    ReadOnlyIntegerProperty scorePointsProperty() {
+        return scorePoints.getReadOnlyProperty();
     }
 
     public boolean isPowerUp() {
