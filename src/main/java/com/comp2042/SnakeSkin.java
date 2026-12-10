@@ -1,7 +1,7 @@
 package com.comp2042;
 
 import javafx.scene.effect.ColorAdjust;
-import javafx.scene.image.ImageView;
+import javafx.scene.Node;
 
 enum SnakeSkin {
     CLASSIC("Classic Green", 0),
@@ -16,7 +16,7 @@ enum SnakeSkin {
         this.hue = hue;
     }
 
-    void applyTo(ImageView sprite) {
+    void applyTo(Node sprite) {
         sprite.setEffect(hue == 0 ? null : new ColorAdjust(hue, 0, 0, 0));
     }
 

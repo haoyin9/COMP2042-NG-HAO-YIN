@@ -34,9 +34,17 @@
                   AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
                   AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
                 <Label styleClass="guideTitle" text="Snake Skins" />
-                <ImageView fx:id="skinPreview" fitWidth="64" fitHeight="64" preserveRatio="true" smooth="false">
-                    <Image url="@res/snakehead.png" />
-                </ImageView>
+                <HBox fx:id="skinPreview" alignment="CENTER">
+                    <ImageView fitWidth="48" fitHeight="48" rotate="90" smooth="false">
+                        <Image url="@res/snaketail.png" />
+                    </ImageView>
+                    <ImageView fitWidth="48" fitHeight="48" rotate="90" smooth="false">
+                        <Image url="@res/snakebody.png" />
+                    </ImageView>
+                    <ImageView fitWidth="48" fitHeight="48" rotate="90" smooth="false">
+                        <Image url="@res/snakehead.png" />
+                    </ImageView>
+                </HBox>
                 <ComboBox fx:id="skinPicker" accessibleText="Snake skin" />
                 <Button onAction="#showMainMenu" styleClass="menuButton" text="Back" />
             </VBox>

@@ -7,7 +7,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Slider;
@@ -35,7 +35,7 @@ public class MainMenuController {
 
     @FXML private VBox skinMenu;
     @FXML private ComboBox<SnakeSkin> skinPicker;
-    @FXML private ImageView skinPreview;
+    @FXML private HBox skinPreview;
     @FXML private VBox mainMenu;
     @FXML private VBox guideMenu;
     @FXML private VBox settingsMenu;
