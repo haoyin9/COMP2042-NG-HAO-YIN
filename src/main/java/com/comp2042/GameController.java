@@ -49,6 +49,7 @@ public class GameController {
         lastKey = KeyCode.LEFT;
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(game.getSpeed());
+        bombClock.setCycleCount(Animation.INDEFINITE);
         goldCountdown.setCycleCount(Game.GOLD_POWER_SECONDS);
         stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
         stage.setFullScreenExitHint("Press Esc for the menu or minus for windowed mode");
@@ -56,6 +57,7 @@ public class GameController {
                 gameView.resizeBoard(stage, fullscreen, this.obstacle, this.snek, this.coin));
         stage.setOnHidden(event -> {
             animation.stop();
+            bombClock.stop();
             stopGoldPower();
             audio.stopAll();
         });
@@ -66,6 +68,12 @@ public class GameController {
         game.tickGoldPower();
         gameView.updateGoldCountdown(game.getGoldSecondsRemaining());
     }));
+
+    // A 30-second cycle spawns at its end and expires the batch ten seconds into the next cycle.
+    private final Timeline bombClock = new Timeline(
+            new KeyFrame(Duration.seconds(10), event -> obstacle.clearBombs()),
+            new KeyFrame(Duration.seconds(30), event ->
+                    obstacle.spawnBombs(snek.getHead(), snek.getBody(), coin.getPos())));
 
     private void tick() {
         if (snek.getDead() || game.gameWon()) {
@@ -82,12 +90,16 @@ public class GameController {
                 snek.move('D', invincible);
             }
 
+            if (!snek.getDead() && obstacle.removeBomb(snek.getHead())) {
+                game.addPoints(-50);
+            }
             if (!snek.getDead() && snek.ateCoin(coin)) {
                 pickupsSinceSilver = coin instanceof SilverCoin ? 0 : pickupsSinceSilver + 1;
                 powerCoin();
                 game.incScore();
                 if (game.gameWon()) {
                     animation.stop();
+                    bombClock.stop();
                     stopGoldPower();
                     audio.finishRound(true);
                     gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
@@ -107,6 +119,7 @@ public class GameController {
 
             if (snek.getDead()) {
                 animation.stop();
+                bombClock.stop();
                 stopGoldPower();
                 audio.finishRound(false);
                 gameView.showRoundOutcome(false, true);
@@ -122,6 +135,7 @@ public class GameController {
                 audio.startMusic();
             }
             animation.play();
+            bombClock.play();
             if (game.getGoldSecondsRemaining() > 0) {
                 goldCountdown.play();
             }
@@ -136,6 +150,7 @@ public class GameController {
         if (event.getCode().equals(KeyCode.P)) {
             animation.stop();
             goldCountdown.pause();
+            bombClock.pause();
             audio.pauseMusic();
         }
 
@@ -182,6 +197,7 @@ public class GameController {
 
     void reset() {
         animation.stop();
+        bombClock.stop();
         stopGoldPower();
         audio.stopAll();
 

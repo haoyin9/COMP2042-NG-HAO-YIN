@@ -15,6 +15,7 @@ public class Obstacle {
     private static final int MIN_OBSTACLE_DISTANCE = 3;
     private static final int[][] NEIGHBORS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
+    private final Set<Point> bombs = new HashSet<>();
     private Color color = Color.BLACK;
     private ArrayList<Point> obstacles = new ArrayList<>();
     private int x;
@@ -44,6 +45,7 @@ public class Obstacle {
         List<Point> snakeCells = new ArrayList<>(body);
         snakeCells.add(head);
         occupied.add(coin);
+        occupied.addAll(bombs);
 
         List<Point> available = new ArrayList<>();
         for (int row = 0; row < y; row++) {
@@ -116,7 +118,38 @@ public class Obstacle {
         return obstacles;
     }
 
+    Set<Point> getBombs() {
+        return Collections.unmodifiableSet(bombs);
+    }
+
+    boolean removeBomb(Point cell) {
+        return bombs.remove(cell);
+    }
+
+    void clearBombs() {
+        bombs.clear();
+    }
+
+    void spawnBombs(Point head, List<Point> body, Point coin) {
+        clearBombs();
+        Set<Point> occupied = new HashSet<>(body);
+        occupied.addAll(obstacles);
+        occupied.add(coin);
+        List<Point> available = new ArrayList<>();
+        for (int row = 0; row < y; row++) {
+            for (int column = 0; column < x; column++) {
+                Point cell = new Point(column, row);
+                if (!withinFourCells(cell, head) && !occupied.contains(cell)) {
+                    available.add(cell);
+                }
+            }
+        }
+        Collections.shuffle(available);
+        bombs.addAll(available.subList(0, Math.min(2, available.size())));
+    }
+
     public void reset() {
         obstacles.clear();
+        clearBombs();
     }
 }

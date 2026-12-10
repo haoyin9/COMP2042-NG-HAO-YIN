@@ -36,6 +36,7 @@ public class GameView {
     private Button exitToMenuButton;
     private HBox roundActions;
 
+    private final Image bombImage = new Image("resources/views/res/bomb.png");
     private final Image obstacleImage = new Image(
             GameView.class.getResource("/resources/views/res/rock.png").toExternalForm());
     private final Image boardBackground = new Image(
@@ -144,6 +145,9 @@ public class GameView {
         drawBoardBackground(gc);
 
         double cellSize = game.getMultiplier() * fullScale;
+        for (Point point : obstacle.getBombs()) {
+            gc.drawImage(bombImage, point.x * cellSize, point.y * cellSize, cellSize, cellSize);
+        }
         for (Point point : obstacle.getObstacles()) {
             gc.drawImage(obstacleImage, point.x * cellSize, point.y * cellSize, cellSize, cellSize);
         }

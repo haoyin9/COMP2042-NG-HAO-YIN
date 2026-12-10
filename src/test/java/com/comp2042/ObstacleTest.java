@@ -13,6 +13,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ObstacleTest {
     @Test
+    void bombsUseDistinctSafeCellsAndDisappearWhenCollectedOrCleared() {
+        Obstacle board = new Obstacle(20, 20);
+        Point head = new Point(8, 8);
+        Point coin = new Point(1, 1);
+        List<Point> body = List.of(new Point(8, 9), new Point(8, 10));
+        board.newObstacles(head, body, coin, 10);
+        board.spawnBombs(head, body, coin);
+        assertEquals(2, board.getBombs().size());
+        for (Point bomb : Set.copyOf(board.getBombs())) {
+            assertTrue(Math.max(Math.abs(bomb.x - head.x), Math.abs(bomb.y - head.y)) > 4);
+            assertTrue(!body.contains(bomb) && !board.getObstacles().contains(bomb) && !bomb.equals(coin));
+            assertTrue(board.removeBomb(bomb));
+            assertTrue(!board.removeBomb(bomb));
+        }
+        board.spawnBombs(head, body, coin);
+        board.clearBombs();
+        assertTrue(board.getBombs().isEmpty());
+    }
+
+    @Test
     void silverPickupsPlaceOneRockWithClearanceFromEverySegment() {
         Obstacle obstacle = new Obstacle(20, 20);
         Point head = new Point(10, 10);

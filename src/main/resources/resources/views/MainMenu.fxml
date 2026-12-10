@@ -67,7 +67,7 @@
                 </HBox>
                 <Button onAction="#showMainMenu" styleClass="menuButton" text="Back" />
             </VBox>
-            <VBox fx:id="guideMenu" alignment="TOP_LEFT" managed="false" visible="false" spacing="8.0"
+            <VBox fx:id="guideMenu" alignment="TOP_LEFT" managed="false" visible="false" spacing="5.0"
                   AnchorPane.topAnchor="18.0" AnchorPane.bottomAnchor="18.0"
                   AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="26.0">
                 <Label styleClass="guideTitle" text="How to Play" />
@@ -95,6 +95,10 @@
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/goldcoin.png" /></ImageView>
                     <Label styleClass="guideText" text="Gold · 50 points. 10s of wall wrap and collision immunity." />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <ImageView fitWidth="22.0" fitHeight="22.0" preserveRatio="true"><Image url="@res/bomb.png" /></ImageView>
+                    <Label styleClass="guideText" wrapText="true" text="Bomb · Lose 50 points. Two appear every 30s and last 10s." />
                 </HBox>
                 <Button fx:id="backButton" onAction="#showMainMenu" styleClass="menuButton" text="Back" />
             </VBox>

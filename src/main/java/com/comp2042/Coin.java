@@ -2,7 +2,11 @@ package com.comp2042;
 
 import javafx.scene.image.Image;
 
-import java.awt.*;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.Random;
 
 public class Coin {
@@ -10,15 +14,27 @@ public class Coin {
     private Image image = new Image("resources/views/res/redcoin.png");
 
     public Coin(int x, int y, Snake snek, Obstacle obstacle) {
-        int tx;
-        int ty;
-        do {
-            Random rnd = new Random();
-
-            tx = rnd.nextInt(x);
-            ty = rnd.nextInt(y);
-            pos = new Point(tx, ty);
-        } while (snek.getHead().equals(pos) || snek.getBody().contains(pos) || obstacle.getObstacles().contains(pos));
+        Set<Point> occupied = new HashSet<>(snek.getBody());
+        occupied.add(snek.getHead());
+        occupied.addAll(obstacle.getObstacles());
+        List<Point> available = new ArrayList<>();
+        List<Point> bombCells = new ArrayList<>();
+        for (int row = 0; row < y; row++) {
+            for (int column = 0; column < x; column++) {
+                Point cell = new Point(column, row);
+                if (!occupied.contains(cell)) {
+                    if (obstacle.getBombs().contains(cell)) {
+                        bombCells.add(cell);
+                    } else {
+                        available.add(cell);
+                    }
+                }
+            }
+        }
+        // Keep the next coin reachable even when bombs occupy the last free cells.
+        List<Point> choices = available.isEmpty() ? bombCells : available;
+        pos = choices.get(new Random().nextInt(choices.size()));
+        obstacle.removeBomb(pos);
     }
 
     public Point getPos() {
