@@ -1,5 +1,6 @@
 package com.comp2042;
 
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -74,6 +75,11 @@ public class MainMenuController {
     private void showSettings() {
         showPanel(settingsMenu);
         volumeSlider.requestFocus();
+    }
+
+    @FXML
+    private void quitGame() {
+        Platform.exit();
     }
 
     @FXML

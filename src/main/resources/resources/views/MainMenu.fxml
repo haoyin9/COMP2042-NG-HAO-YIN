@@ -99,6 +99,8 @@
                 </HBox>
                 <Button fx:id="backButton" onAction="#showMainMenu" styleClass="menuButton" text="Back" />
             </VBox>
+            <Button text="Quit" styleClass="menuButton" AnchorPane.bottomAnchor="12" AnchorPane.leftAnchor="12"
+                    visible="${mainMenu.visible}" onAction="#quitGame" />
         </children>
     </AnchorPane>
     <Label fx:id="highScoreLabel" StackPane.alignment="TOP_RIGHT" mouseTransparent="true"
