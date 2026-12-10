@@ -3,12 +3,14 @@ package com.comp2042;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.geometry.Rectangle2D;
+import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
@@ -28,6 +30,8 @@ public class GameView {
     public Label gameWonLabel;
     public Label scoreLabel;
     private Button playAgainButton;
+    private Button exitToMenuButton;
+    private HBox roundActions;
 
     private Game game;
     private double initX;
@@ -39,7 +43,7 @@ public class GameView {
         this.game = game;
     }
 
-    public void makeScene(Scene scene, Snake snek, Coin coin) {
+    public void makeScene(Scene scene, Snake snek, Coin coin, Runnable playAgain, Runnable exitToMenu) {
         Scene gameScene = scene;
         gridCanvas = new Canvas(gameScene.getWidth(), gameScene.getHeight());
         initX = scene.getWidth();
@@ -65,12 +69,19 @@ public class GameView {
         scoreLabel.setVisible(true);
 
         playAgainButton = new Button("Play Again");
-        playAgainButton.setVisible(false);
-        playAgainButton.setDefaultButton(true);
+        playAgainButton.setOnAction(event -> playAgain.run());
+        exitToMenuButton = new Button("Exit to Menu");
+        exitToMenuButton.setOnAction(event -> exitToMenu.run());
+
+        roundActions = new HBox(playAgainButton, exitToMenuButton);
+        roundActions.setAlignment(Pos.CENTER);
+        roundActions.setVisible(false);
+        roundActions.managedProperty().bind(roundActions.visibleProperty());
+        resizeRoundActions(false);
     }
 
-    Button getPlayAgainButton() {
-        return playAgainButton;
+    HBox getRoundActions() {
+        return roundActions;
     }
 
     void resizeBoard(Stage stage, boolean fullscreen, Obstacle obstacle, Snake snek, Coin coin) {
@@ -88,7 +99,17 @@ public class GameView {
         gameOverLabel.setStyle(fullscreen ? "-fx-font-size: 50;" : "");
         gameWonLabel.setStyle(fullscreen ? "-fx-font-size: 50;" : "");
         scoreLabel.setStyle(fullscreen ? "-fx-font-size: 35;" : "");
+        resizeRoundActions(fullscreen);
         drawGrid(coin, snek, obstacle, gc, false, 0);
+    }
+
+    private void resizeRoundActions(boolean fullscreen) {
+        roundActions.setSpacing(fullscreen ? 24 : 12);
+        Font font = Font.font(fullscreen ? 24 : 15);
+        for (Button button : new Button[] { playAgainButton, exitToMenuButton }) {
+            button.setFont(font);
+            button.setMinSize(fullscreen ? 210 : 130, fullscreen ? 60 : 38);
+        }
     }
 
     public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc, boolean a, int b) {
@@ -192,7 +213,7 @@ public class GameView {
     void showRoundOutcome(boolean won, boolean lost) {
         gameWonLabel.setVisible(won);
         gameOverLabel.setVisible(lost);
-        playAgainButton.setVisible(won || lost);
+        roundActions.setVisible(won || lost);
     }
 
     void clearTurns() {

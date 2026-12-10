@@ -90,10 +90,9 @@ public class MainMenuController {
 
         gameScene.addEventFilter(KeyEvent.KEY_PRESSED, controller::handle);
 
-        gameView.makeScene(gameScene, snek, coin);
-        Button playAgainButton = gameView.getPlayAgainButton();
-        playAgainButton.setOnAction(event -> controller.reset());
-        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.gameOverLabel, gameView.gameWonLabel, gameView.scoreLabel, playAgainButton);
+        gameView.makeScene(gameScene, snek, coin, controller::reset, viewManager::returnToMainMenu);
+        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.gameOverLabel, gameView.gameWonLabel,
+                gameView.scoreLabel, gameView.getRoundActions());
         gamePane.setPadding(new Insets(GameView.BOARD_PADDING));
         gamePane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
         gamePane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
