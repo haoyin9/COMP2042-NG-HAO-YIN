@@ -76,14 +76,15 @@ public class GameView {
         gameOverLabel.managedProperty().bind(gameOverLabel.visibleProperty());
         gameWonLabel.managedProperty().bind(gameWonLabel.visibleProperty());
         scorePanel = new VBox(4, gameOverLabel, gameWonLabel, scoreLabel);
-        scorePanel.setAlignment(Pos.BOTTOM_CENTER);
+        scorePanel.setAlignment(Pos.TOP_RIGHT);
         scorePanel.setMouseTransparent(true);
 
         goldCountdownLabel = new Label();
         goldCountdownLabel.setId("goldCountdownLabel");
         goldCountdownLabel.getStylesheets().add(css);
         goldCountdownLabel.setVisible(false);
-        goldCountdownLabel.setMouseTransparent(true);
+        goldCountdownLabel.managedProperty().bind(goldCountdownLabel.visibleProperty());
+        scorePanel.getChildren().add(goldCountdownLabel);
 
         playAgainButton = new Button("Play Again");
         playAgainButton.setOnAction(event -> playAgain.run());
@@ -103,10 +104,6 @@ public class GameView {
 
     HBox getRoundActions() {
         return roundActions;
-    }
-
-    Label getGoldCountdownLabel() {
-        return goldCountdownLabel;
     }
 
     void updateGoldCountdown(int seconds) {
@@ -248,7 +245,7 @@ public class GameView {
     }
 
     void showRoundOutcome(boolean won, boolean lost) {
-        scorePanel.setAlignment(won || lost ? Pos.TOP_CENTER : Pos.BOTTOM_CENTER);
+        scorePanel.setAlignment(won || lost ? Pos.TOP_CENTER : Pos.TOP_RIGHT);
         gameWonLabel.setVisible(won);
         gameOverLabel.setVisible(lost);
         roundActions.setVisible(won || lost);

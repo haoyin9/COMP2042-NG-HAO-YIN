@@ -4,7 +4,6 @@ import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -127,9 +126,8 @@ public class MainMenuController {
         gameScene.addEventFilter(KeyEvent.KEY_PRESSED, controller::handle);
 
         gameView.makeScene(gameScene, snek, coin, controller::reset, viewManager::returnToMainMenu);
-        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.getScorePanel(), gameView.getGoldCountdownLabel(), gameView.getRoundActions());
+        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.getScorePanel(), gameView.getRoundActions());
         gamePane.setPadding(new Insets(GameView.BOARD_PADDING));
-        gamePane.setAlignment(gameView.getGoldCountdownLabel(), Pos.TOP_RIGHT);
     }
 
     public static int getxValue() {
