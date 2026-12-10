@@ -52,6 +52,14 @@ class GameControllerTest {
 
     @Test
     void mapsDistinctRollsToSpecialCoins() {
+        assertEquals(24, GameController.COIN_ROLL_COUNT);
+        int goldRolls = 0;
+        for (int roll = 0; roll < GameController.COIN_ROLL_COUNT; roll++) {
+            if (GameController.coinTypeFor(roll, true, 1) == GOLD) {
+                goldRolls++;
+            }
+        }
+        assertEquals(1, goldRolls);
         assertEquals(GOLD, GameController.coinTypeFor(1, true, 1));
         assertEquals(RAINBOW, GameController.coinTypeFor(2, true, 1));
         assertEquals(BLUE, GameController.coinTypeFor(3, true, 1));
@@ -75,7 +83,7 @@ class GameControllerTest {
         assertEquals(SILVER, GameController.coinTypeFor(4, true, game.getCoinsCollected()));
 
         game.incScore();
-        for (int roll = 0; roll < 12; roll++) {
+        for (int roll = 0; roll < GameController.COIN_ROLL_COUNT; roll++) {
             assertEquals(SILVER, GameController.coinTypeFor(roll, true, game.getCoinsCollected()));
         }
         assertEquals(RED, GameController.coinTypeFor(4, false, game.getCoinsCollected()));

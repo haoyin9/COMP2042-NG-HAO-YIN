@@ -12,6 +12,7 @@ import javafx.util.Duration;
 import java.util.Random;
 
 public class GameController {
+    static final int COIN_ROLL_COUNT = 24;
     private static final int SILVER_GUARANTEE_AFTER = 5;
 
     private Snake snek;
@@ -229,7 +230,7 @@ public class GameController {
 
     private void newCoin() {
         boolean powerUpsEnabled = game.isPowerUp();
-        int roll = powerUpsEnabled ? new Random().nextInt(12) : 0;
+        int roll = powerUpsEnabled ? new Random().nextInt(COIN_ROLL_COUNT) : 0;
         boolean silverAllowed = powerUpsEnabled && obstacle.getObstacles().isEmpty();
         int width = game.getWidth();
         int height = game.getHeight();
@@ -250,9 +251,9 @@ public class GameController {
         }
         return switch (roll) {
             case 1 -> CoinType.GOLD;
-            case 2 -> CoinType.RAINBOW;
-            case 3 -> CoinType.BLUE;
-            case 4 -> silverAllowed ? CoinType.SILVER : CoinType.RED;
+            case 2, 14 -> CoinType.RAINBOW;
+            case 3, 15 -> CoinType.BLUE;
+            case 4, 16 -> silverAllowed ? CoinType.SILVER : CoinType.RED;
             default -> CoinType.RED;
         };
     }
