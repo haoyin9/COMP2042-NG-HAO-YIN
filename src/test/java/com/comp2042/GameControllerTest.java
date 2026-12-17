@@ -6,7 +6,13 @@ import org.junit.jupiter.api.Test;
 import static com.comp2042.GameController.CoinType.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Checks direction mapping, legal turns and coin selection.
+ */
 class GameControllerTest {
+    /**
+     * Checks that each WASD key matches its arrow key.
+     */
     @Test
     void mapsWasdAndArrowKeysToTheSameDirections() {
         assertEquals(KeyCode.UP, GameController.movementDirection(KeyCode.UP));
@@ -20,6 +26,9 @@ class GameControllerTest {
         assertNull(GameController.movementDirection(KeyCode.P));
     }
 
+    /**
+     * Checks that switching control schemes preserves turn restrictions.
+     */
     @Test
     void appliesTheSameTurnRulesWhenMixingWasdAndArrows() {
         KeyCode up = GameController.movementDirection(KeyCode.W);
@@ -28,6 +37,9 @@ class GameControllerTest {
         assertFalse(GameController.canChangeDirection(KeyCode.LEFT, GameController.movementDirection(KeyCode.D)));
     }
 
+    /**
+     * Checks that repeating a heading leaves the next turn available.
+     */
     @Test
     void ignoresRepeatedDirectionAndAcceptsTheNextRealTurn() {
         KeyCode right = GameController.movementDirection(KeyCode.D);
@@ -35,6 +47,9 @@ class GameControllerTest {
         assertTrue(GameController.canChangeDirection(right, GameController.movementDirection(KeyCode.W)));
     }
 
+    /**
+     * Checks that all four immediate reversals are rejected.
+     */
     @Test
     void rejectsReversalsInAllFourDirections() {
         assertFalse(GameController.canChangeDirection(KeyCode.UP, KeyCode.DOWN));
@@ -43,6 +58,9 @@ class GameControllerTest {
         assertFalse(GameController.canChangeDirection(KeyCode.RIGHT, KeyCode.LEFT));
     }
 
+    /**
+     * Checks perpendicular turns and unrelated keys.
+     */
     @Test
     void acceptsLegalTurnsAndRejectsNonArrowKeys() {
         assertTrue(GameController.canChangeDirection(KeyCode.LEFT, KeyCode.DOWN));
@@ -50,6 +68,9 @@ class GameControllerTest {
         assertFalse(GameController.canChangeDirection(KeyCode.LEFT, KeyCode.P));
     }
 
+    /**
+     * Checks the special coin mappings and the single gold outcome among 24 rolls.
+     */
     @Test
     void mapsDistinctRollsToSpecialCoins() {
         assertEquals(24, GameController.COIN_ROLL_COUNT);
@@ -66,6 +87,9 @@ class GameControllerTest {
         assertEquals(SILVER, GameController.coinTypeFor(4, true, 1));
     }
 
+    /**
+     * Checks fallback to red for ordinary rolls and blocked silver rolls.
+     */
     @Test
     void usesRedCoinForDefaultRollsAndWhenSilverIsBlocked() {
         assertEquals(RED, GameController.coinTypeFor(0, true, 1));
@@ -73,6 +97,9 @@ class GameControllerTest {
         assertEquals(RED, GameController.coinTypeFor(4, false, 1));
     }
 
+    /**
+     * Checks the silver threshold, blocked rolls and selection after reset.
+     */
     @Test
     void guaranteesSilverAfterFivePickupsAndStartsFreshOnReplay() {
         Game game = new Game(20, 20, true, 'N');

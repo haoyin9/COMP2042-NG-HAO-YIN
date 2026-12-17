@@ -53,7 +53,6 @@ Rocks and bombs exclude the four-cell zone around the head, including diagonals,
 
 - The invincible snake has no picture effect.
 - The snake has no picture effect after you lose the game.
-- Reason: I forgot and I don't have time already.
 
 ## 6. New Java Classes
 

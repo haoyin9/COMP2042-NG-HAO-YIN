@@ -20,6 +20,9 @@ import javafx.stage.Stage;
 import java.awt.*;
 import java.util.Arrays;
 
+/**
+ * Draws the board, snake and pickups and displays the round controls and score.
+ */
 public class GameView {
 
     static final double BOARD_PADDING = 20;
@@ -50,10 +53,25 @@ public class GameView {
     private double fullScale = 1;
     private int[][] turnArray = new int[MainMenuController.getxValue()][MainMenuController.getyValue()];
 
+    /**
+     * Connects the renderer to the round model.
+     *
+     * @param game round state and scoring rules
+     */
     public GameView(Game game) {
         this.game = game;
     }
 
+    /**
+     * Builds the initial canvas and overlays and connects their buttons to round actions.
+     *
+     * @param scene scene whose dimensions define the initial canvas
+     * @param snek snake for this round
+     * @param coin current coin
+     * @param playAgain action to reset the round
+     * @param exitToMenu action to return to the main menu
+     * @param resume action to continue the paused round
+     */
     public void makeScene(Scene scene, Snake snek, Coin coin, Runnable playAgain, Runnable exitToMenu, Runnable resume) {
         Scene gameScene = scene;
         gridCanvas = new Canvas(gameScene.getWidth(), gameScene.getHeight());
@@ -125,14 +143,29 @@ public class GameView {
         resizeRoundActions(false);
     }
 
+    /**
+     * Provides the movement instructions shown before play.
+     *
+     * @return the start label
+     */
     Label getStartPrompt() {
         return startPrompt;
     }
 
+    /**
+     * Provides the controls used while movement is suspended.
+     *
+     * @return the pause panel
+     */
     VBox getPauseMenu() {
         return pauseMenu;
     }
 
+    /**
+     * Toggles the pause panel and focuses Resume when the panel opens.
+     *
+     * @param visible whether to show the pause controls
+     */
     void showPauseMenu(boolean visible) {
         pauseMenu.setVisible(visible);
         if (visible) {
@@ -140,19 +173,43 @@ public class GameView {
         }
     }
 
+    /**
+     * Provides the overlay for points, gold time and the round result.
+     *
+     * @return the score panel
+     */
     VBox getScorePanel() {
         return scorePanel;
     }
 
+    /**
+     * Provides the actions available after a win or loss.
+     *
+     * @return the replay and menu button row
+     */
     HBox getRoundActions() {
         return roundActions;
     }
 
+    /**
+     * Displays remaining immunity time and hides the label at zero.
+     *
+     * @param seconds remaining whole seconds of immunity
+     */
     void updateGoldCountdown(int seconds) {
         goldCountdownLabel.setText("Invincible " + seconds + "s");
         goldCountdownLabel.setVisible(seconds > 0);
     }
 
+    /**
+     * Fits the canvas and labels to the display mode and redraws the current round.
+     *
+     * @param stage gameplay window
+     * @param fullscreen whether to use fullscreen mode
+     * @param obstacle board containing rocks and bombs
+     * @param snek snake for this round
+     * @param coin current coin
+     */
     void resizeBoard(Stage stage, boolean fullscreen, Obstacle obstacle, Snake snek, Coin coin) {
         fullScale = 1;
         if (fullscreen) {
@@ -174,6 +231,11 @@ public class GameView {
         drawGrid(coin, snek, obstacle, gc, false, 0);
     }
 
+    /**
+     * Adjusts button size, font and spacing for the selected display mode.
+     *
+     * @param fullscreen whether to use fullscreen mode
+     */
     private void resizeRoundActions(boolean fullscreen) {
         roundActions.setSpacing(fullscreen ? 24 : 12);
         Font font = Font.font("SF Pixelate", fullscreen ? 24 : 15);
@@ -183,6 +245,16 @@ public class GameView {
         }
     }
 
+    /**
+     * Draws the grass, bombs, rocks, coin and snake in that order.
+     *
+     * @param coin current coin
+     * @param snek snake for this round
+     * @param obstacle board containing rocks and bombs
+     * @param gc graphics context for the board
+     * @param a unused legacy flag
+     * @param b unused legacy value
+     */
     public void drawGrid(Coin coin, Snake snek, Obstacle obstacle, GraphicsContext gc, boolean a, int b) {
         drawBoardBackground(gc);
 
@@ -206,6 +278,13 @@ public class GameView {
 
     }
 
+    /**
+     * Draws the initial board before hazards appear.
+     *
+     * @param coin current coin
+     * @param snek snake for this round
+     * @param gc graphics context for the board
+     */
     private void drawGrid(Coin coin, Snake snek, GraphicsContext gc) {
         drawBoardBackground(gc);
 
@@ -220,6 +299,11 @@ public class GameView {
         drawHead(snek);
     }
 
+    /**
+     * Paints the grass texture across the current canvas.
+     *
+     * @param gc graphics context for the board
+     */
     private void drawBoardBackground(GraphicsContext gc) {
         gc.save();
         gc.setImageSmoothing(false);
@@ -227,6 +311,11 @@ public class GameView {
         gc.restore();
     }
 
+    /**
+     * Rotates the head sprite to face the current direction and draws it.
+     *
+     * @param snek snake for this round
+     */
     private void drawHead(Snake snek) {
         snek.getImageViewHead().setRotate(snek.getSnakeDir());
         SnapshotParameters params = new SnapshotParameters();
@@ -236,6 +325,13 @@ public class GameView {
         gc.drawImage(rotatedImage, snek.getHead().x * cellSize, snek.getHead().y * cellSize, cellSize, cellSize);
     }
 
+    /**
+     * Selects and rotates a tail, bend or straight sprite for one body cell.
+     *
+     * @param snek snake for this round
+     * @param point cell occupied by this segment
+     * @param index zero-based segment index starting at the tail
+     */
     private void drawBody(Snake snek, Point point, int index) {
         Image rotatedImage;
         if (snek.getBody().size() <= 1) {
@@ -278,6 +374,11 @@ public class GameView {
         gc.drawImage(rotatedImage, point.x * cellSize, point.y * cellSize, cellSize, cellSize);
     }
 
+    /**
+     * Records the bend at the head so trailing segments follow the turn.
+     *
+     * @param snek snake for this round
+     */
     public void turnDir(Snake snek) {
         if ((GameController.lastKey == KeyCode.LEFT && GameController.key == KeyCode.UP) || (GameController.lastKey == KeyCode.DOWN && GameController.key == KeyCode.RIGHT)) {
             turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 2;
@@ -290,6 +391,12 @@ public class GameView {
         } else turnArray[(int) snek.getHead().getX()][(int) snek.getHead().getY()] = 0;
     }
 
+    /**
+     * Updates the result labels, score alignment and replay controls.
+     *
+     * @param won whether the player won
+     * @param lost whether the player lost
+     */
     void showRoundOutcome(boolean won, boolean lost) {
         scorePanel.setAlignment(won || lost ? Pos.TOP_CENTER : Pos.TOP_RIGHT);
         gameWonLabel.setVisible(won);
@@ -297,12 +404,18 @@ public class GameView {
         roundActions.setVisible(won || lost);
     }
 
+    /**
+     * Clears stored bends before a new round.
+     */
     void clearTurns() {
         for (int[] column : turnArray) {
             Arrays.fill(column, 0);
         }
     }
 
+    /**
+     * Refreshes the displayed points from the round model.
+     */
     public void updateScoreLabel() {
         scoreLabel.setText("Score: " + game.getScorePoints());
     }
