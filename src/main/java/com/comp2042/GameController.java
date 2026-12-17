@@ -11,6 +11,9 @@ import javafx.util.Duration;
 
 import java.util.Random;
 
+/**
+ * Coordinates input, movement, timed effects, scoring and transitions within a round.
+ */
 public class GameController {
     static final int COIN_ROLL_COUNT = 24;
     private static final int SILVER_GUARANTEE_AFTER = 5;
@@ -31,11 +34,25 @@ public class GameController {
 
     private int legacyScoreMultiplier = 2;
 
+    /**
+     * Prints a legacy bonus calculation without changing the score.
+     */
     private void calculateBonusScore() {
         int bonus = game.getScorePoints() * legacyScoreMultiplier;
         System.out.println("Bonus score: " + bonus);
     }
 
+    /**
+     * Connects the round objects and configures independent movement, gold and bomb clocks.
+     *
+     * @param snek snake for this round
+     * @param coin current coin
+     * @param game round state and scoring rules
+     * @param gameView renderer and controls for the round
+     * @param obstacle board containing rocks and bombs
+     * @param stage gameplay window
+     * @param volume volume scale from zero to one
+     */
     public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage,
                           double volume) {
         this.snek = snek;
@@ -76,6 +93,9 @@ public class GameController {
             new KeyFrame(Duration.seconds(30), event ->
                     obstacle.spawnBombs(snek.getHead(), snek.getBody(), coin.getPos())));
 
+    /**
+     * Advances one movement step, resolves pickups and collisions, and updates the board and result.
+     */
     private void tick() {
         if (snek.getDead() || game.gameWon()) {
             return;
@@ -129,6 +149,11 @@ public class GameController {
         }
     }
 
+    /**
+     * Processes steering and round shortcuts, restricting gameplay input while paused.
+     *
+     * @param event key press received by the game scene
+     */
     public void handle(KeyEvent event) {
         if (paused) {
             if (event.getCode() == KeyCode.ESCAPE) {
@@ -177,6 +202,12 @@ public class GameController {
         }
     }
 
+    /**
+     * Maps WASD and arrow keys to a common direction.
+     *
+     * @param keyCode keyboard input to translate
+     * @return the corresponding arrow key, or {@code null} for an unrelated key
+     */
     static KeyCode movementDirection(KeyCode keyCode) {
         return switch (keyCode) {
             case W, UP -> KeyCode.UP;
@@ -187,6 +218,13 @@ public class GameController {
         };
     }
 
+    /**
+     * Checks a proposed turn against the current heading.
+     *
+     * @param current current heading
+     * @param next proposed direction
+     * @return true for a perpendicular turn from a valid heading
+     */
     static boolean canChangeDirection(KeyCode current, KeyCode next) {
         if (current == next) {
             return false;
@@ -200,6 +238,9 @@ public class GameController {
         };
     }
 
+    /**
+     * Starts movement and bomb timing and resumes any active gold countdown.
+     */
     private void startClocks() {
         if (animation.getStatus() != Animation.Status.RUNNING) {
             gameView.getStartPrompt().setVisible(false);
@@ -212,6 +253,9 @@ public class GameController {
         }
     }
 
+    /**
+     * Closes the pause menu and resumes play if movement had already started.
+     */
     void resume() {
         if (paused) {
             paused = false;
@@ -224,6 +268,9 @@ public class GameController {
         }
     }
 
+    /**
+     * Clears hazards, clocks and scores, then prepares a new snake with the selected skin.
+     */
     void reset() {
         paused = false;
         gameView.showPauseMenu(false);
@@ -252,12 +299,18 @@ public class GameController {
         stage.getScene().getRoot().requestFocus();
     }
 
+    /**
+     * Stops the gold clock, clears immunity and hides the countdown.
+     */
     private void stopGoldPower() {
         goldCountdown.stop();
         game.clearGoldPower();
         gameView.updateGoldCountdown(0);
     }
 
+    /**
+     * Applies the collected coin's points and effects, replacing any blue or rainbow bonus.
+     */
     private void powerCoin() {
         animation.setRate(game.getSpeed());
         snek.ignoreBorders(false);
@@ -278,6 +331,9 @@ public class GameController {
         game.addPoints(coin.getPoints());
     }
 
+    /**
+     * Selects and places the next coin using the current power-up and rock rules.
+     */
     private void newCoin() {
         boolean powerUpsEnabled = game.isPowerUp();
         int roll = powerUpsEnabled ? new Random().nextInt(COIN_ROLL_COUNT) : 0;
@@ -293,8 +349,19 @@ public class GameController {
         };
     }
 
+    /**
+     * Identifies the coin variant to create after a pickup.
+     */
     enum CoinType { RED, GOLD, RAINBOW, BLUE, SILVER }
 
+    /**
+     * Maps a random roll to a coin, giving priority to the five-pickup silver guarantee.
+     *
+     * @param roll random outcome from 0 through 23
+     * @param silverAllowed whether a silver coin is eligible
+     * @param pickupsSinceSilver consecutive non-silver pickups this round
+     * @return the selected coin variant
+     */
     static CoinType coinTypeFor(int roll, boolean silverAllowed, int pickupsSinceSilver) {
         if (silverAllowed && pickupsSinceSilver >= SILVER_GUARANTEE_AFTER) {
             return CoinType.SILVER;

@@ -8,7 +8,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Checks self-collision with a moving tail and temporary immunity.
+ */
 class SnakeTest {
+    /**
+     * Checks the same body crossing with and without immunity.
+     */
     @Test
     void crossingTheBodyIsSafeOnlyWhileInvincible() {
         Point middle = new Point(2, 1);
@@ -18,6 +24,9 @@ class SnakeTest {
         assertTrue(Snake.isFatalSelfCollision(middle, body, false));
     }
 
+    /**
+     * Checks that a second segment can make a vacating tail cell fatal.
+     */
     @Test
     void aVacatingTailCellIsSafeUnlessAnotherSegmentStillOccupiesIt() {
         Point tail = new Point(1, 1);

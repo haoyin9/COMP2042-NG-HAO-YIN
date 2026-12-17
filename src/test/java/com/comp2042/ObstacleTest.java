@@ -11,7 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * Checks safe placement, connectivity and hazard collisions.
+ */
 class ObstacleTest {
+    /**
+     * Checks bomb clearance, distinct placement, single collection and expiry.
+     */
     @Test
     void bombsUseDistinctSafeCellsAndDisappearWhenCollectedOrCleared() {
         Obstacle board = new Obstacle(20, 20);
@@ -32,6 +38,9 @@ class ObstacleTest {
         assertTrue(board.getBombs().isEmpty());
     }
 
+    /**
+     * Checks single-rock placement outside the head zone up to the ten-rock cap.
+     */
     @Test
     void silverPickupsPlaceOneRockWithHeadClearance() {
         Obstacle obstacle = new Obstacle(20, 20);
@@ -49,6 +58,9 @@ class ObstacleTest {
         assertEquals(10, obstacle.getObstacles().size());
     }
 
+    /**
+     * Checks that the cell beside the tail remains available when the tail itself is excluded.
+     */
     @Test
     void rockCanSpawnBesideTailButCannotOccupySnakeCells() {
         Obstacle board = new Obstacle(6, 2);
@@ -59,6 +71,9 @@ class ObstacleTest {
         assertEquals(List.of(new Point(5, 1)), board.getObstacles());
     }
 
+    /**
+     * Checks that repeated batches cannot exceed ten rocks.
+     */
     @Test
     void capsTotalObstaclesAcrossPlacements() {
         Obstacle obstacle = new Obstacle(20, 20);
@@ -71,6 +86,9 @@ class ObstacleTest {
         assertEquals(10, obstacle.getObstacles().size());
     }
 
+    /**
+     * Checks that a small board with no safe cells stays empty.
+     */
     @Test
     void usesOnlyFreeCellsAndStopsWhenTheBoardIsTooSmallForMore() {
         Obstacle obstacle = new Obstacle(3, 2);
@@ -83,6 +101,9 @@ class ObstacleTest {
         assertTrue(obstacle.getObstacles().isEmpty());
     }
 
+    /**
+     * Checks that rock placement keeps a narrow corridor connected.
+     */
     @Test
     void refusesToBlockTheOnlyRouteToAnEmptyPartOfTheBoard() {
         Obstacle obstacle = new Obstacle(7, 1);
@@ -93,6 +114,9 @@ class ObstacleTest {
         assertEquals(List.of(new Point(6, 0)), obstacle.getObstacles());
     }
 
+    /**
+     * Checks clear and blocked landing cells across the board edges.
+     */
     @Test
     void checksCollisionAtTheWrappedDestination() {
         Obstacle obstacle = new Obstacle(4, 4);
@@ -106,6 +130,9 @@ class ObstacleTest {
         assertEquals(new Point(1, 0), obstacle.resolveDestination(new Point(1, 4), true, false));
     }
 
+    /**
+     * Checks that gold permits both rock traversal and wall wrapping.
+     */
     @Test
     void goldPowerAllowsPassingThroughObstaclesAndWrappingWithoutBluePower() {
         Obstacle obstacle = new Obstacle(4, 4);
@@ -117,6 +144,9 @@ class ObstacleTest {
         assertEquals(blocked, obstacle.resolveDestination(new Point(-1, 1), false, true));
     }
 
+    /**
+     * Checks rock spacing across successive batches, including diagonal separation.
+     */
     @Test
     void repeatedPlacementsKeepTwoClearCellsBetweenObstacles() {
         Obstacle obstacle = new Obstacle(20, 20);

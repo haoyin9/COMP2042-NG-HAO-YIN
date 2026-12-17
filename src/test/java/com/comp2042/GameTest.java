@@ -4,7 +4,13 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Checks the win target, score reset and gold countdown.
+ */
 class GameTest {
+    /**
+     * Checks activation, refresh, expiry and explicit cancellation of gold immunity.
+     */
     @Test
     void goldPowerLastsTenSecondsAndAnotherGoldCoinRefreshesIt() {
         Game game = new Game(20, 20, true, 'N');
@@ -29,6 +35,9 @@ class GameTest {
         assertEquals(0, game.getGoldSecondsRemaining());
     }
 
+    /**
+     * Checks that replay restores the target after rocks reduce it.
+     */
     @Test
     void replayRestoresTheOriginalWinTargetAfterObstacles() {
         Game game = new Game(3, 3, true, 'N');
@@ -49,6 +58,9 @@ class GameTest {
         assertTrue(game.gameWon());
     }
 
+    /**
+     * Checks that reaching the pickup target wins and resetting clears the result.
+     */
     @Test
     void winsAtTheCoinTargetAndClearsTheWinOnReset() {
         Game game = new Game(2, 2, false, 'N');

@@ -18,6 +18,9 @@ import javafx.stage.Stage;
 
 import java.util.prefs.Preferences;
 
+/**
+ * Connects the menu panels, player preferences and high score to each new round.
+ */
 public class MainMenuController {
 
     private static final int X_VALUE = 20;
@@ -45,6 +48,9 @@ public class MainMenuController {
     @FXML private Label volumeValue;
     @FXML private RadioButton fullscreenOption;
 
+    /**
+     * Loads the record and connects skin, volume and display controls after FXML injection.
+     */
     @FXML
     private void initialize() {
         highScore = records.getInt("highScore", 0);
@@ -58,35 +64,55 @@ public class MainMenuController {
                 viewManager.setDisplayMode(fullscreen));
     }
 
+    /**
+     * Opens the skin preview and focuses the picker.
+     */
     @FXML
     private void showSkins() {
         showPanel(skinMenu);
         skinPicker.requestFocus();
     }
 
+    /**
+     * Displays the controls and pickup guide.
+     */
     @FXML
     private void showGuide() {
         showPanel(guideMenu);
         backButton.requestFocus();
     }
 
+    /**
+     * Opens the settings panel and focuses the volume slider.
+     */
     @FXML
     private void showSettings() {
         showPanel(settingsMenu);
         volumeSlider.requestFocus();
     }
 
+    /**
+     * Requests JavaFX application shutdown.
+     */
     @FXML
     private void quitGame() {
         Platform.exit();
     }
 
+    /**
+     * Restores the main panel and focuses Play.
+     */
     @FXML
     private void showMainMenu() {
         showPanel(mainMenu);
         playButton.requestFocus();
     }
 
+    /**
+     * Shows one menu panel and removes the others from layout.
+     *
+     * @param activePanel panel to display
+     */
     private void showPanel(VBox activePanel) {
         for (VBox panel : new VBox[] { mainMenu, guideMenu, settingsMenu, skinMenu }) {
             panel.setVisible(panel == activePanel);
@@ -94,6 +120,9 @@ public class MainMenuController {
         }
     }
 
+    /**
+     * Creates the gameplay window and opens a new round.
+     */
     public void handleStart() {
         viewManager.initGameStage();
 
@@ -103,6 +132,11 @@ public class MainMenuController {
         viewManager.showGame();
     }
 
+    /**
+     * Assembles the game model, input controller and overlays and connects high-score tracking.
+     *
+     * @param gameStage window prepared for this round
+     */
     private void launchSnake(Stage gameStage) {
         Game game = new Game(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
         game.scorePointsProperty().addListener((property, previous, current) -> {
@@ -130,10 +164,20 @@ public class MainMenuController {
         gamePane.setPadding(new Insets(GameView.BOARD_PADDING));
     }
 
+    /**
+     * Reads the menu's configured board width.
+     *
+     * @return the number of columns
+     */
     public static int getxValue() {
         return X_VALUE;
     }
 
+    /**
+     * Reads the menu's configured board height.
+     *
+     * @return the number of rows
+     */
     public static int getyValue() {
         return Y_VALUE;
     }
